@@ -1,0 +1,6 @@
+{
+  "name": "Male Infertility First — Bangalore IVF Guide",
+  "description": "An education-first, plain-language guide for men and couples navigating male-factor infertility, diagnosis, treatments, choosing an ART Act-compliant IVF centre in Bangalore, typical costs in ₹, preparation, emotional support, and an AI Q&A assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "SiteContentSection": {
+      "title": "Site Content Section",
+      "description": "Published public website content for one section of Male Infertility First. Contains no PII; writable only by verified admins.",
+      "type": "object",
+      "properties": {
+        "sectionId": {
+          "type": "string",
+          "enum": ["home", "understanding", "ivf", "choosing", "costs", "assistant"],
+          "description": "Allowlisted section identifier matching the document ID."
+        },
+        "version": {
+          "type": "integer",
+          "description": "Monotonic integer version incremented on publish."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the admin who published this section."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest publish."
+        },
+        "payload": {
+          "type": "object",
+          "description": "Structured section content map edited via the CMS portal (no PII, bounded document size)."
+        }
+      },
+      "required": ["sectionId", "version", "updatedBy", "updatedAt", "payload"]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Grants CMS administration privileges to a verified Firebase Auth UID. Private admin-only collection.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the admin user."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role label (always admin)."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Optional display label or note for the co-editor (no public exposure)."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the owner/admin who added this record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admin record was created."
+        }
+      },
+      "required": ["uid", "role", "label", "addedBy", "createdAt"]
+    },
+    "CmsAuditEntry": {
+      "title": "CMS Audit Entry",
+      "description": "Immutable admin-only record of CMS publish and reset actions.",
+      "type": "object",
+      "properties": {
+        "sectionId": {
+          "type": "string",
+          "enum": ["home", "understanding", "ivf", "choosing", "costs", "assistant"],
+          "description": "Section modified."
+        },
+        "action": {
+          "type": "string",
+          "enum": ["publish", "reset", "admin_add", "admin_remove"],
+          "description": "Action performed."
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID performing the action."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Short human-readable description of the change."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the audit event."
+        }
+      },
+      "required": ["sectionId", "action", "actorUid", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteContent/{sectionId}": {
+      "schema": { "$ref": "#/entities/SiteContentSection" },
+      "description": "Publicly readable website section content documents (home, understanding, ivf, choosing, costs, assistant). Writable strictly by verified admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin access allowlist keyed by Firebase Auth UID. Readable and writable strictly by verified admins."
+    },
+    "/cmsAuditLog/{entryId}": {
+      "schema": { "$ref": "#/entities/CmsAuditEntry" },
+      "description": "Immutable audit log of CMS edits. Readable and creatable strictly by verified admins."
+    }
+  }
+}
