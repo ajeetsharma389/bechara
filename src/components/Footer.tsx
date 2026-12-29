@@ -1,22 +1,16 @@
 import { AlertTriangle, Lock, PhoneCall, Sprout } from 'lucide-react';
 import { useSiteContent } from '../context/ContentContext';
 import { PageRoute } from '../types';
+import { getFooterNavLinks } from '../utils/navigationHelpers';
 
 interface FooterProps {
   onNavigate: (route: PageRoute) => void;
 }
 
-const EXPLORE_LINKS: { id: PageRoute; label: string }[] = [
-  { id: 'understanding', label: 'Understanding Male Infertility' },
-  { id: 'ivf', label: 'When & How of IVF' },
-  { id: 'choosing', label: 'Choosing an IVF Centre' },
-  { id: 'costs', label: 'Costs & Planning' },
-  { id: 'assistant', label: 'Ask the AI Assistant' },
-];
-
 export function Footer({ onNavigate }: FooterProps) {
   const { content } = useSiteContent();
   const home = content.home;
+  const exploreLinks = getFooterNavLinks(content.navigation.items);
 
   return (
     <footer className="bg-[#0C221D] text-[#E6F1ED] dot-grid-dark border-t border-[#183C34]">
@@ -57,11 +51,11 @@ export function Footer({ onNavigate }: FooterProps) {
               Explore
             </h2>
             <ul className="space-y-2.5">
-              {EXPLORE_LINKS.map((link) => (
+              {exploreLinks.map((link) => (
                 <li key={link.id}>
                   <button
                     type="button"
-                    onClick={() => onNavigate(link.id)}
+                    onClick={() => onNavigate(link.target)}
                     className="text-left text-[15px] text-[#E6F1ED] hover:text-white hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6CC4AE] rounded"
                   >
                     {link.label}

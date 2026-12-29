@@ -32,7 +32,7 @@ service cloud.firestore {
     }
 
     function isValidSectionId(id) {
-      return id in ['home', 'understanding', 'ivf', 'choosing', 'costs', 'assistant'];
+      return id in ['home', 'understanding', 'ivf', 'choosing', 'costs', 'assistant', 'navigation', 'pages'];
     }
 
     function isOwnerAdmin() {
@@ -100,7 +100,7 @@ service cloud.firestore {
     // ---- Public website CMS content (zero PII) ----
     match /siteContent/{sectionId} {
       allow get: if isValidSectionId(sectionId);
-      allow list: if resource.data.sectionId in ['home', 'understanding', 'ivf', 'choosing', 'costs', 'assistant'];
+      allow list: if resource.data.sectionId in ['home', 'understanding', 'ivf', 'choosing', 'costs', 'assistant', 'navigation', 'pages'];
 
       allow create: if isVerifiedUser()
         && isValidSectionId(sectionId)

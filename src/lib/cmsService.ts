@@ -60,6 +60,8 @@ export async function loadPublishedSiteContent(): Promise<{
     choosing: DEFAULT_SITE_CONTENT.choosing,
     costs: DEFAULT_SITE_CONTENT.costs,
     assistant: DEFAULT_SITE_CONTENT.assistant,
+    navigation: DEFAULT_SITE_CONTENT.navigation,
+    pages: DEFAULT_SITE_CONTENT.pages,
   };
 
   const meta = ALL_CMS_SECTION_IDS.reduce(
@@ -89,6 +91,8 @@ export async function loadPublishedSiteContent(): Promise<{
       else if (id === 'choosing') bundle.choosing = mergeSectionContent('choosing', data.payload);
       else if (id === 'costs') bundle.costs = mergeSectionContent('costs', data.payload);
       else if (id === 'assistant') bundle.assistant = mergeSectionContent('assistant', data.payload);
+      else if (id === 'navigation') bundle.navigation = mergeSectionContent('navigation', data.payload);
+      else if (id === 'pages') bundle.pages = mergeSectionContent('pages', data.payload);
 
       meta[id] = {
         version: typeof data.version === 'number' ? data.version : 1,

@@ -21,6 +21,7 @@ interface ContentContextValue {
   user: User | null;
   isAdmin: boolean;
   isOwnerAdmin: boolean;
+  authBusy: boolean;
   authError: string | null;
   refreshContent: () => Promise<void>;
   signInWithGoogle: () => Promise<void>;
@@ -46,6 +47,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isOwnerAdmin, setIsOwnerAdmin] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const refreshContent = useCallback(async () => {
@@ -84,17 +86,41 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
+    if (authBusy) return;
+    setAuthBusy(true);
     setAuthError(null);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      const message =
-        err instanceof Error && err.message.includes('popup-closed')
-          ? 'Sign-in window was closed before completing.'
-          : 'Could not sign in with Google. Please allow popups and try again.';
-      setAuthError(message);
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+      console.error('Google Sign-In failed:', code || err);
+
+      if (code === 'auth/popup-closed-by-user') {
+        setAuthError('Sign-in window was closed before completing.');
+      } else if (code === 'auth/cancelled-popup-request') {
+        setAuthError('A previous sign-in window was interrupted. Please click Sign in with Google once and wait for the popup.');
+      } else if (code === 'auth/popup-blocked') {
+        setAuthError('Your browser blocked the Google Sign-In popup. Allow popups for this site or open this page directly in its own browser tab, then try again.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          `This domain ("${host}") is not yet authorized for Firebase Google Sign-In. Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains, then refresh and try again.`
+        );
+      } else if (code === 'auth/operation-not-allowed') {
+        setAuthError('Google Sign-In is disabled in this Firebase project. Enable the Google provider in Firebase Console → Authentication → Sign-in method.');
+      } else if (code === 'auth/network-request-failed') {
+        setAuthError('Network error while contacting Google Sign-In. Check your internet connection or ad-blocker and try again.');
+      } else {
+        const suffix = code ? ` (${code})` : '';
+        setAuthError(`Could not sign in with Google${suffix}. Please try again or open the app in a separate browser tab.`);
+      }
+    } finally {
+      setAuthBusy(false);
     }
-  }, []);
+  }, [authBusy]);
 
   const signOutUser = useCallback(async () => {
     setAuthError(null);
@@ -111,6 +137,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         user,
         isAdmin,
         isOwnerAdmin,
+        authBusy,
         authError,
         refreshContent,
         signInWithGoogle,

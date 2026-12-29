@@ -8,29 +8,24 @@ import { AssistantView } from './components/AssistantView';
 import { ChoosingCentreView } from './components/ChoosingCentreView';
 import { CmsPortal } from './components/cms/CmsPortal';
 import { CostsView } from './components/CostsView';
+import { CustomPageView } from './components/CustomPageView';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
 import { IvfJourneyView } from './components/IvfJourneyView';
 import { UnderstandingView } from './components/UnderstandingView';
-import { ContentProvider } from './context/ContentContext';
-import { PageRoute } from './types';
-
-const VALID_ROUTES: PageRoute[] = [
-  'home',
-  'understanding',
-  'ivf',
-  'choosing',
-  'costs',
-  'assistant',
-  'cms',
-];
+import { ContentProvider, useSiteContent } from './context/ContentContext';
+import { BUILT_IN_ROUTES, PageRoute } from './types';
+import { findPublishedCustomPage } from './utils/navigationHelpers';
 
 function getInitialRoute(): PageRoute {
   const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
   if (hash === 'admin') return 'cms';
-  if (VALID_ROUTES.includes(hash as PageRoute)) {
+  if ((BUILT_IN_ROUTES as string[]).includes(hash)) {
     return hash as PageRoute;
+  }
+  if (/^page\/[a-z0-9-]+$/.test(hash)) {
+    return hash;
   }
   return 'home';
 }
@@ -78,6 +73,7 @@ class AppErrorBoundary extends Component<
 
 function AppShell() {
   const [route, setRoute] = useState<PageRoute>(getInitialRoute);
+  const { content } = useSiteContent();
 
   useEffect(() => {
     const onHashChange = () => {
@@ -101,6 +97,15 @@ function AppShell() {
     return <CmsPortal onExitToSite={() => handleNavigate('home')} />;
   }
 
+  const customPage = findPublishedCustomPage(content.pages.customPages, route);
+  const isBuiltInContentRoute =
+    route === 'home' ||
+    route === 'understanding' ||
+    route === 'ivf' ||
+    route === 'choosing' ||
+    route === 'costs' ||
+    route === 'assistant';
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F6F9F8] text-[#122621]">
       <Header activeRoute={route} onNavigate={handleNavigate} />
@@ -112,6 +117,8 @@ function AppShell() {
         {route === 'choosing' && <ChoosingCentreView onNavigate={handleNavigate} />}
         {route === 'costs' && <CostsView onNavigate={handleNavigate} />}
         {route === 'assistant' && <AssistantView />}
+        {customPage && <CustomPageView page={customPage} onNavigate={handleNavigate} />}
+        {!isBuiltInContentRoute && !customPage && <HomeView onNavigate={handleNavigate} />}
       </main>
 
       <Footer onNavigate={handleNavigate} />

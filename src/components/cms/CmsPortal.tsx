@@ -6,8 +6,10 @@ import {
   ClipboardList,
   ExternalLink,
   FileEdit,
+  FilePlus2,
   Home,
   IndianRupee,
+  LayoutList,
   Loader2,
   Lock,
   LogOut,
@@ -31,6 +33,7 @@ import {
   IvfEditor,
   UnderstandingEditor,
 } from './CmsEditors';
+import { CustomPagesEditor, NavigationEditor } from './CmsNavigationEditors';
 
 interface CmsPortalProps {
   onExitToSite: () => void;
@@ -39,6 +42,8 @@ interface CmsPortalProps {
 type CmsTabId = CmsSectionId | 'access';
 
 const CMS_TABS: { id: CmsTabId; label: string; icon: typeof Home }[] = [
+  { id: 'navigation', label: 'Headers & Links', icon: LayoutList },
+  { id: 'pages', label: 'Custom Pages', icon: FilePlus2 },
   { id: 'home', label: 'Home & Footer', icon: Home },
   { id: 'understanding', label: '01 Understanding', icon: Microscope },
   { id: 'ivf', label: '02 When & How of IVF', icon: ClipboardList },
@@ -56,6 +61,7 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
     user,
     isAdmin,
     isOwnerAdmin,
+    authBusy,
     authError,
     refreshContent,
     signInWithGoogle,
@@ -160,11 +166,12 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
 
           <button
             type="button"
+            disabled={authBusy}
             onClick={() => void signInWithGoogle()}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-full bg-[#0B4639] px-6 py-3 text-[15px] font-semibold text-white hover:bg-[#0D5B4B] transition-colors"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-full bg-[#0B4639] px-6 py-3 text-[15px] font-semibold text-white hover:bg-[#0D5B4B] disabled:opacity-60 transition-colors"
           >
-            <Lock className="h-4 w-4" />
-            <span>Sign in with Google</span>
+            {authBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
+            <span>{authBusy ? 'Opening Google Sign-In…' : 'Sign in with Google'}</span>
           </button>
 
           <button
@@ -364,6 +371,19 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
               </div>
             )}
 
+            {activeTab === 'navigation' && (
+              <NavigationEditor
+                draft={drafts.navigation}
+                customPages={drafts.pages.customPages}
+                onChange={(next) => setDrafts((p) => ({ ...p, navigation: next }))}
+              />
+            )}
+            {activeTab === 'pages' && (
+              <CustomPagesEditor
+                draft={drafts.pages}
+                onChange={(next) => setDrafts((p) => ({ ...p, pages: next }))}
+              />
+            )}
             {activeTab === 'home' && (
               <HomeEditor
                 draft={drafts.home}

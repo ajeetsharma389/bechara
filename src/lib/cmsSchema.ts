@@ -32,6 +32,7 @@ import {
   RED_FLAGS_LIST,
 } from '../data/choosingCentreData';
 import { BANGALORE_COST_TABLE, CostReferenceRow, MONEY_PITFALLS } from '../data/costsData';
+import { CustomPageItem, NavLinkItem } from '../utils/navigationHelpers';
 
 export type CmsSectionId =
   | 'home'
@@ -39,7 +40,9 @@ export type CmsSectionId =
   | 'ivf'
   | 'choosing'
   | 'costs'
-  | 'assistant';
+  | 'assistant'
+  | 'navigation'
+  | 'pages';
 
 export const ALL_CMS_SECTION_IDS: CmsSectionId[] = [
   'home',
@@ -48,6 +51,8 @@ export const ALL_CMS_SECTION_IDS: CmsSectionId[] = [
   'choosing',
   'costs',
   'assistant',
+  'navigation',
+  'pages',
 ];
 
 export interface HomeCmsContent {
@@ -131,6 +136,16 @@ export interface AssistantCmsContent {
   privacyNote: string;
 }
 
+export interface NavigationCmsContent {
+  ctaLabel: string;
+  showCtaButton: boolean;
+  items: NavLinkItem[];
+}
+
+export interface PagesCmsContent {
+  customPages: CustomPageItem[];
+}
+
 export interface SiteContentBundle {
   home: HomeCmsContent;
   understanding: UnderstandingCmsContent;
@@ -138,6 +153,8 @@ export interface SiteContentBundle {
   choosing: ChoosingCmsContent;
   costs: CostsCmsContent;
   assistant: AssistantCmsContent;
+  navigation: NavigationCmsContent;
+  pages: PagesCmsContent;
 }
 
 export interface CmsSectionMeta {
@@ -259,6 +276,71 @@ export const DEFAULT_SITE_CONTENT: SiteContentBundle = {
     ],
     privacyNote: 'Your questions are not saved or retained after your answer is returned.',
   },
+  navigation: {
+    ctaLabel: 'Ask the Assistant',
+    showCtaButton: true,
+    items: [
+      {
+        id: 'nav-understanding',
+        target: 'understanding',
+        label: 'Understanding',
+        showInHeader: true,
+        showInFooter: true,
+        showInHomeGrid: true,
+        cardTitle: 'Understanding & Diagnosis',
+        cardDescription: 'Causes, warning signs, tests, and which doctor to see first.',
+        iconKey: 'microscope',
+      },
+      {
+        id: 'nav-ivf',
+        target: 'ivf',
+        label: 'When & How of IVF',
+        showInHeader: true,
+        showInFooter: true,
+        showInHomeGrid: true,
+        cardTitle: 'When & How of IVF',
+        cardDescription: 'When a centre makes sense, the roadmap, pain control and emotions.',
+        iconKey: 'clipboard',
+      },
+      {
+        id: 'nav-choosing',
+        target: 'choosing',
+        label: 'Choosing a Centre',
+        showInHeader: true,
+        showInFooter: true,
+        showInHomeGrid: true,
+        cardTitle: 'Choosing a Centre',
+        cardDescription: 'A 32-point checklist, questions to ask, red flags, ART Act basics.',
+        iconKey: 'shield',
+      },
+      {
+        id: 'nav-costs',
+        target: 'costs',
+        label: 'Costs & Planning',
+        showInHeader: true,
+        showInFooter: true,
+        showInHomeGrid: true,
+        cardTitle: 'Costs & Planning',
+        cardDescription: 'Typical Bangalore ranges in ₹, an estimator, and money pitfalls.',
+        iconKey: 'rupee',
+      },
+      {
+        id: 'nav-assistant',
+        target: 'assistant',
+        label: 'Ask the AI Assistant',
+        showInHeader: false,
+        showInFooter: true,
+        showInHomeGrid: true,
+        cardTitle: 'Ask the Assistant',
+        cardDescription: '15 free questions a day, answered briefly and safely.',
+        featured: true,
+        iconKey: 'message',
+      },
+    ],
+  },
+  pages: {
+    customPages: [],
+  },
 };
 
 export function mergeSectionContent<K extends CmsSectionId>(
@@ -277,8 +359,12 @@ export function mergeSectionContent<K extends CmsSectionId>(
     const baseVal = (base as unknown as Record<string, unknown>)[k];
     if (typeof baseVal === 'string' && typeof val === 'string' && val.trim().length > 0) {
       merged[k] = val;
-    } else if (Array.isArray(baseVal) && Array.isArray(val) && val.length > 0) {
+    } else if (typeof baseVal === 'boolean' && typeof val === 'boolean') {
       merged[k] = val;
+    } else if (Array.isArray(baseVal) && Array.isArray(val)) {
+      if (sectionId === 'pages' || val.length > 0) {
+        merged[k] = val;
+      }
     }
   }
   return merged as unknown as SiteContentBundle[K];

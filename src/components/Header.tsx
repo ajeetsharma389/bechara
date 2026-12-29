@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Menu, MessageSquare, Sprout, X } from 'lucide-react';
 import { useSiteContent } from '../context/ContentContext';
-import { NAV_ITEMS, PageRoute } from '../types';
+import { PageRoute } from '../types';
+import { getHeaderNavLinks } from '../utils/navigationHelpers';
 
 interface HeaderProps {
   activeRoute: PageRoute;
@@ -11,6 +12,9 @@ interface HeaderProps {
 export function Header({ activeRoute, onNavigate }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { content } = useSiteContent();
+  const navLinks = getHeaderNavLinks(content.navigation.items);
+  const ctaLabel = content.navigation.ctaLabel || 'Ask the Assistant';
+  const showCtaButton = content.navigation.showCtaButton !== false;
 
   const handleSelect = (route: PageRoute) => {
     setMobileOpen(false);
@@ -42,16 +46,16 @@ export function Header({ activeRoute, onNavigate }: HeaderProps) {
 
         {/* Zone 2: Primary navigation links (single-row inline from 860px upward) */}
         <nav
-          className="hidden min-[860px]:flex items-center gap-0.5 lg:gap-1 xl:gap-2"
+          className="hidden min-[860px]:flex items-center gap-0.5 lg:gap-1 xl:gap-2 overflow-x-auto"
           aria-label="Primary sections"
         >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeRoute === item.id;
+          {navLinks.map((item) => {
+            const isActive = activeRoute === item.target;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleSelect(item.id)}
+                onClick={() => handleSelect(item.target)}
                 className={`rounded-full px-2.5 py-1.5 lg:px-3 xl:px-4 xl:py-2 text-[12.5px] lg:text-[13.5px] xl:text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D5B4B] ${
                   isActive
                     ? 'bg-[#EAF2EF] text-[#0B4639] font-semibold'
@@ -67,18 +71,20 @@ export function Header({ activeRoute, onNavigate }: HeaderProps) {
 
         {/* Zone 3: Primary action + Mobile toggle */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => handleSelect('assistant')}
-            className={`hidden sm:inline-flex items-center gap-1.5 xl:gap-2 rounded-full px-3.5 py-1.5 lg:px-4 lg:py-2 xl:px-5 xl:py-2.5 text-[12.5px] lg:text-[13px] xl:text-[14px] font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D5B4B] focus-visible:ring-offset-2 ${
-              activeRoute === 'assistant'
-                ? 'bg-[#09362C] text-white'
-                : 'bg-[#0B4639] text-white hover:bg-[#0D5B4B]'
-            }`}
-          >
-            <MessageSquare className="h-3.5 w-3.5 xl:h-4 xl:w-4" strokeWidth={2} />
-            <span>Ask the Assistant</span>
-          </button>
+          {showCtaButton && (
+            <button
+              type="button"
+              onClick={() => handleSelect('assistant')}
+              className={`hidden sm:inline-flex items-center gap-1.5 xl:gap-2 rounded-full px-3.5 py-1.5 lg:px-4 lg:py-2 xl:px-5 xl:py-2.5 text-[12.5px] lg:text-[13px] xl:text-[14px] font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D5B4B] focus-visible:ring-offset-2 ${
+                activeRoute === 'assistant'
+                  ? 'bg-[#09362C] text-white'
+                  : 'bg-[#0B4639] text-white hover:bg-[#0D5B4B]'
+              }`}
+            >
+              <MessageSquare className="h-3.5 w-3.5 xl:h-4 xl:w-4" strokeWidth={2} />
+              <span>{ctaLabel}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -92,30 +98,32 @@ export function Header({ activeRoute, onNavigate }: HeaderProps) {
         </div>
       </div>
 
-      {/* Compact visible section bar on narrow viewports (< 860px) so all 4 links stay visible without scrolling */}
-      <nav
-        className="flex min-[860px]:hidden flex-wrap items-center justify-center gap-1 border-t border-[#EDF2F0] bg-white/95 px-3 py-1.5"
-        aria-label="Primary sections compact"
-      >
-        {NAV_ITEMS.map((item) => {
-          const isActive = activeRoute === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleSelect(item.id)}
-              className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
-                isActive
-                  ? 'bg-[#EAF2EF] text-[#0B4639] font-semibold'
-                  : 'text-[#2F4640] hover:bg-[#F1F6F4]'
-              }`}
-              aria-current={isActive ? 'page' : undefined}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </nav>
+      {/* Compact visible section bar on narrow viewports (< 860px) so all links stay visible without scrolling */}
+      {navLinks.length > 0 && (
+        <nav
+          className="flex min-[860px]:hidden flex-wrap items-center justify-center gap-1 border-t border-[#EDF2F0] bg-white/95 px-3 py-1.5"
+          aria-label="Primary sections compact"
+        >
+          {navLinks.map((item) => {
+            const isActive = activeRoute === item.target;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelect(item.target)}
+                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                  isActive
+                    ? 'bg-[#EAF2EF] text-[#0B4639] font-semibold'
+                    : 'text-[#2F4640] hover:bg-[#F1F6F4]'
+                }`}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       {/* Mobile menu drawer */}
       {mobileOpen && (
@@ -124,13 +132,13 @@ export function Header({ activeRoute, onNavigate }: HeaderProps) {
           aria-label="Mobile sections"
         >
           <div className="flex flex-col gap-1.5">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeRoute === item.id;
+            {navLinks.map((item) => {
+              const isActive = activeRoute === item.target;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => handleSelect(item.id)}
+                  onClick={() => handleSelect(item.target)}
                   className={`flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 py-2.5 text-left text-[15px] font-medium transition-colors ${
                     isActive
                       ? 'bg-[#EAF2EF] text-[#0B4639] font-semibold'
@@ -141,14 +149,16 @@ export function Header({ activeRoute, onNavigate }: HeaderProps) {
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={() => handleSelect('assistant')}
-              className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#0B4639] px-5 py-2.5 text-[15px] font-semibold text-white hover:bg-[#0D5B4B]"
-            >
-              <MessageSquare className="h-4 w-4" />
-              <span>Ask the Assistant</span>
-            </button>
+            {showCtaButton && (
+              <button
+                type="button"
+                onClick={() => handleSelect('assistant')}
+                className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#0B4639] px-5 py-2.5 text-[15px] font-semibold text-white hover:bg-[#0D5B4B]"
+              >
+                <MessageSquare className="h-4 w-4" />
+                <span>{ctaLabel}</span>
+              </button>
+            )}
           </div>
         </nav>
       )}

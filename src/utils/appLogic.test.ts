@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import { calculateIVFCostEstimate, formatINR, formatRangeINR } from './costCalculator';
 import { assessIvfReadiness, computeProgress, filterChecklistItems } from './checklistHelpers';
 import { mergeSectionContent, validateCmsSectionPayload } from '../lib/cmsSchema';
+import {
+  findPublishedCustomPage,
+  getHeaderNavLinks,
+  makeUniquePageSlug,
+  moveArrayItem,
+  sanitizeNavigationTarget,
+  slugifyPageId,
+} from './navigationHelpers';
 
 test('formatINR formats Indian lakh and thousand grouping accurately', () => {
   assert.equal(formatINR(500), '₹500');
@@ -109,4 +117,116 @@ test('validateCmsSectionPayload enforces non-empty map bounds', () => {
   assert.equal(validateCmsSectionPayload('home', { heroHeadline: 'Valid' }), null);
   assert.ok(validateCmsSectionPayload('home', {}) !== null);
   assert.ok(validateCmsSectionPayload('home', []) !== null);
+});
+
+test('slugifyPageId and makeUniquePageSlug avoid reserved routes and duplicates', () => {
+  assert.equal(slugifyPageId('Male Diet & Sleep!'), 'male-diet-sleep');
+  assert.equal(slugifyPageId('home'), 'home-guide');
+  assert.equal(slugifyPageId('   '), 'new-page');
+  assert.equal(makeUniquePageSlug('faq', ['faq', 'faq-2']), 'faq-3');
+});
+
+test('moveArrayItem reorders immutably and guards out-of-bounds indices', () => {
+  const original = ['a', 'b', 'c', 'd'];
+  assert.deepEqual(moveArrayItem(original, 0, 2), ['b', 'c', 'a', 'd']);
+  assert.deepEqual(moveArrayItem(original, 3, 1), ['a', 'd', 'b', 'c']);
+  assert.deepEqual(moveArrayItem(original, -1, 2), original);
+  assert.deepEqual(original, ['a', 'b', 'c', 'd']);
+});
+
+test('sanitizeNavigationTarget allows only built-in routes and safe custom page slugs', () => {
+  assert.equal(sanitizeNavigationTarget('#understanding'), 'understanding');
+  assert.equal(sanitizeNavigationTarget('page/diet-guide'), 'page/diet-guide');
+  assert.equal(sanitizeNavigationTarget('javascript:alert(1)'), null);
+  assert.equal(sanitizeNavigationTarget('https://evil.example'), null);
+});
+
+test('getHeaderNavLinks and findPublishedCustomPage filter hidden/draft items safely', () => {
+  const links = getHeaderNavLinks([
+    {
+      id: '1',
+      target: 'understanding',
+      label: 'Understanding',
+      showInHeader: true,
+      showInFooter: true,
+      showInHomeGrid: true,
+      cardTitle: 'Understanding',
+      cardDescription: '',
+    },
+    {
+      id: '2',
+      target: 'javascript:bad',
+      label: 'Bad Link',
+      showInHeader: true,
+      showInFooter: true,
+      showInHomeGrid: true,
+      cardTitle: '',
+      cardDescription: '',
+    },
+    {
+      id: '3',
+      target: 'page/faq',
+      label: 'FAQ',
+      showInHeader: false,
+      showInFooter: true,
+      showInHomeGrid: false,
+      cardTitle: 'FAQ',
+      cardDescription: '',
+    },
+  ]);
+  assert.equal(links.length, 1);
+  assert.equal(links[0].id, '1');
+
+  const page = findPublishedCustomPage(
+    [
+      {
+        id: 'draft-page',
+        kicker: '',
+        title: 'Draft',
+        subtitle: '',
+        showDisclaimer: false,
+        disclaimerTitle: '',
+        disclaimerBody: '',
+        published: false,
+        sections: [],
+      },
+      {
+        id: 'live-page',
+        kicker: '',
+        title: 'Live FAQ',
+        subtitle: '',
+        showDisclaimer: false,
+        disclaimerTitle: '',
+        disclaimerBody: '',
+        published: true,
+        sections: [],
+      },
+    ],
+    'page/live-page'
+  );
+  assert.equal(page?.title, 'Live FAQ');
+  assert.equal(
+    findPublishedCustomPage(
+      [
+        {
+          id: 'draft-page',
+          kicker: '',
+          title: 'Draft',
+          subtitle: '',
+          showDisclaimer: false,
+          disclaimerTitle: '',
+          disclaimerBody: '',
+          published: false,
+          sections: [],
+        },
+      ],
+      'page/draft-page'
+    ),
+    null
+  );
+});
+
+test('mergeSectionContent allows empty customPages array when deleting all custom pages', () => {
+  const merged = mergeSectionContent('pages', { customPages: [] });
+  assert.deepEqual(merged.customPages, []);
 });

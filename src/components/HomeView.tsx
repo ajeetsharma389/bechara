@@ -1,6 +1,9 @@
 import {
   ArrowRight,
+  BookOpen,
   ClipboardList,
+  FileText,
+  Heart,
   IndianRupee,
   MessageSquare,
   Microscope,
@@ -10,56 +13,22 @@ import {
 } from 'lucide-react';
 import { useSiteContent } from '../context/ContentContext';
 import { PageRoute } from '../types';
+import { getHomeGridCards, NavIconKey } from '../utils/navigationHelpers';
 
 interface HomeViewProps {
   onNavigate: (route: PageRoute) => void;
 }
 
-const GUIDE_CARDS: {
-  num: string;
-  route: PageRoute;
-  title: string;
-  description: string;
-  featured?: boolean;
-  icon: typeof Microscope;
-}[] = [
-  {
-    num: '01',
-    route: 'understanding',
-    title: 'Understanding & Diagnosis',
-    description: 'Causes, warning signs, tests, and which doctor to see first.',
-    icon: Microscope,
-  },
-  {
-    num: '02',
-    route: 'ivf',
-    title: 'When & How of IVF',
-    description: 'When a centre makes sense, the roadmap, pain control and emotions.',
-    icon: ClipboardList,
-  },
-  {
-    num: '03',
-    route: 'choosing',
-    title: 'Choosing a Centre',
-    description: 'A 32-point checklist, questions to ask, red flags, ART Act basics.',
-    icon: ShieldCheck,
-  },
-  {
-    num: '04',
-    route: 'costs',
-    title: 'Costs & Planning',
-    description: 'Typical Bangalore ranges in ₹, an estimator, and money pitfalls.',
-    icon: IndianRupee,
-  },
-  {
-    num: '05',
-    route: 'assistant',
-    title: 'Ask the Assistant',
-    description: '15 free questions a day, answered briefly and safely.',
-    featured: true,
-    icon: MessageSquare,
-  },
-];
+const NAV_ICON_MAP: Record<NavIconKey, typeof Microscope> = {
+  microscope: Microscope,
+  clipboard: ClipboardList,
+  shield: ShieldCheck,
+  rupee: IndianRupee,
+  message: MessageSquare,
+  book: BookOpen,
+  heart: Heart,
+  file: FileText,
+};
 
 const WHY_ICONS = [Users, Stethoscope, ShieldCheck];
 const WHY_COLORS = ['text-[#C86446]', 'text-[#0D7A67]', 'text-[#0D7A67]'];
@@ -67,6 +36,7 @@ const WHY_COLORS = ['text-[#C86446]', 'text-[#0D7A67]', 'text-[#0D7A67]'];
 export function HomeView({ onNavigate }: HomeViewProps) {
   const { content } = useSiteContent();
   const home = content.home;
+  const guideCards = getHomeGridCards(content.navigation.items);
 
   return (
     <div>
@@ -181,28 +151,30 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           </div>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {GUIDE_CARDS.map((card) => {
-              const Icon = card.icon;
+            {guideCards.map((card, idx) => {
+              const Icon = NAV_ICON_MAP[card.iconKey ?? 'file'] ?? FileText;
+              const num = String(idx + 1).padStart(2, '0');
+              const cardTitle = card.cardTitle.trim() || card.label;
               if (card.featured) {
                 return (
                   <button
-                    key={card.num}
+                    key={card.id}
                     type="button"
-                    onClick={() => onNavigate(card.route)}
+                    onClick={() => onNavigate(card.target)}
                     className="group flex flex-col justify-between rounded-2xl bg-[#0B4639] p-7 text-left text-white transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#0D5243] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D5B4B] focus-visible:ring-offset-2"
                   >
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-[13px] font-medium text-[#9DD4C4] tabular-nums">
-                          {card.num}
+                          {num}
                         </span>
                         <Icon className="h-5 w-5 text-[#CFE9E0]" strokeWidth={1.7} />
                       </div>
                       <h3 className="mt-5 font-serif text-[22px] font-bold text-white">
-                        {card.title}
+                        {cardTitle}
                       </h3>
                       <p className="mt-2.5 text-[15px] leading-relaxed text-[#CFE2DB]">
-                        {card.description}
+                        {card.cardDescription}
                       </p>
                     </div>
                     <span className="mt-8 inline-flex items-center gap-2 text-[14px] font-semibold text-white">
@@ -215,23 +187,23 @@ export function HomeView({ onNavigate }: HomeViewProps) {
 
               return (
                 <button
-                  key={card.num}
+                  key={card.id}
                   type="button"
-                  onClick={() => onNavigate(card.route)}
+                  onClick={() => onNavigate(card.target)}
                   className="group flex flex-col justify-between rounded-2xl border border-[#DCE6E2] bg-white p-7 text-left transition-transform duration-150 hover:-translate-y-0.5 hover:border-[#A9C7BC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D5B4B] focus-visible:ring-offset-2"
                 >
                   <div>
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[13px] font-semibold text-[#0D7A67] tabular-nums">
-                        {card.num}
+                        {num}
                       </span>
                       <Icon className="h-5 w-5 text-[#C86446]" strokeWidth={1.7} />
                     </div>
                     <h3 className="mt-5 font-serif text-[22px] font-bold text-[#122621]">
-                      {card.title}
+                      {cardTitle}
                     </h3>
                     <p className="mt-2.5 text-[15px] leading-relaxed text-[#435A53]">
-                      {card.description}
+                      {card.cardDescription}
                     </p>
                   </div>
                   <span className="mt-8 inline-flex items-center gap-2 text-[14px] font-semibold text-[#122621]">
