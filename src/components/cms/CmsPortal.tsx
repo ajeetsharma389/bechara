@@ -68,7 +68,7 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
     signOutUser,
   } = useSiteContent();
 
-  const [activeTab, setActiveTab] = useState<CmsTabId>('home');
+  const [activeTab, setActiveTab] = useState<CmsTabId>('navigation');
   const [drafts, setDrafts] = useState<SiteContentBundle>(content);
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -276,7 +276,7 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
           <p className="px-3 pb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#516861]">
             Sections
           </p>
-          <nav className="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0" aria-label="CMS sections">
+          <nav className="flex flex-wrap lg:flex-col gap-1.5" aria-label="CMS sections">
             {CMS_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
