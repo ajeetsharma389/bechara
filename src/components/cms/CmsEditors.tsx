@@ -9,6 +9,7 @@ import {
 } from '../../lib/cmsSchema';
 import { RichTextField } from './RichTextField';
 import { SectionSaveButton } from './CmsSaveAction';
+import { MediaField } from './MediaField';
 
 const inputCls =
   'w-full rounded-xl border border-[#DCE6E2] bg-white px-3.5 py-2.5 text-[14px] text-[#122621] focus:border-[#0D5B4B] focus:outline-none focus:ring-2 focus:ring-[#0D5B4B]/20';
@@ -332,6 +333,12 @@ export function IvfEditor({
           <h3 className="font-serif text-[18px] font-bold text-[#122621]">IVF roadmap phases</h3>
           <SectionSaveButton label="Save roadmap" />
         </div>
+        <MediaField
+          label="Overview image or video (shown under “How to proceed for IVF — step by step”)"
+          helperText="Optional diagram or explainer video covering the full IVF journey."
+          value={draft.roadmapMedia}
+          onChange={(next) => onChange({ ...draft, roadmapMedia: next })}
+        />
         {draft.roadmapPhases.map((phase, idx) => (
           <div key={phase.number} className="rounded-xl border border-[#E4ECE8] bg-[#F8FBFA] p-4 space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -373,6 +380,15 @@ export function IvfEditor({
               onChange={(v) => {
                 const next = [...draft.roadmapPhases];
                 next[idx] = { ...phase, maleRole: v };
+                onChange({ ...draft, roadmapPhases: next });
+              }}
+            />
+            <MediaField
+              label={`Phase ${phase.number} image or video (optional)`}
+              value={phase.media ?? null}
+              onChange={(nextMedia) => {
+                const next = [...draft.roadmapPhases];
+                next[idx] = { ...phase, media: nextMedia };
                 onChange({ ...draft, roadmapPhases: next });
               }}
             />

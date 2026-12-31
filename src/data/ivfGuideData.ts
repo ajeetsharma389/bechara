@@ -1,3 +1,5 @@
+import type { MediaItem } from '../utils/mediaHelpers';
+
 export interface IvfPhase {
   number: string;
   title: string;
@@ -5,6 +7,7 @@ export interface IvfPhase {
   summary: string;
   maleRole: string;
   whatToExpect: string;
+  media?: MediaItem | null;
 }
 
 export interface PrepChecklistItem {

@@ -17,6 +17,13 @@ import {
   stripRichTextFormatting,
   wrapSelection,
 } from './richText';
+import {
+  extractGoogleDriveId,
+  extractVimeoId,
+  extractYouTubeId,
+  normalizeMediaInput,
+  resolveSafeMedia,
+} from './mediaHelpers';
 
 test('formatINR formats Indian lakh and thousand grouping accurately', () => {
   assert.equal(formatINR(500), '₹500');
@@ -277,4 +284,40 @@ test('mergeSectionContent hydrates valid global design settings safely', () => {
   assert.equal(merged.headingFont, 'Playfair Display');
   assert.equal(merged.baseFontSize, '18px');
   assert.equal(merged.bodyFont, DEFAULT_DESIGN_SETTINGS.bodyFont);
+});
+
+test('mediaHelpers parses YouTube, Vimeo, Google Drive, MP4, and rejects unsafe URLs', () => {
+  assert.equal(extractYouTubeId('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(extractYouTubeId('https://youtu.be/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(extractYouTubeId('https://www.youtube.com/shorts/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(extractVimeoId('https://vimeo.com/76979871'), '76979871');
+  assert.equal(
+    extractGoogleDriveId('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrSt/view?usp=sharing'),
+    '1AbCdEfGhIjKlMnOpQrSt'
+  );
+
+  const yt = resolveSafeMedia({ type: 'video', url: 'https://youtu.be/dQw4w9WgXcQ', caption: 'Step guide' });
+  assert.equal(yt?.kind, 'iframe');
+  assert.equal(yt?.src, 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0');
+
+  const mp4 = resolveSafeMedia({ type: 'video', url: 'https://cdn.example.com/ivf.mp4' });
+  assert.equal(mp4?.kind, 'video');
+
+  assert.equal(resolveSafeMedia({ type: 'video', url: 'javascript:alert(1)' }), null);
+  assert.equal(resolveSafeMedia({ type: 'image', url: 'data:text/html;base64,PHNjcmlwdD4=' }), null);
+  assert.equal(resolveSafeMedia({ type: 'image', url: 'https://cdn.example.com/step1.png', alt: 'Step 1' })?.kind, 'image');
+  assert.equal(normalizeMediaInput({ type: 'image', url: 'javascript:alert(1)' }), null);
+});
+
+test('mergeSectionContent preserves valid roadmapMedia on IVF section and drops unsafe media', () => {
+  const valid = mergeSectionContent('ivf', {
+    roadmapMedia: { type: 'video', url: 'https://youtu.be/dQw4w9WgXcQ', caption: 'Walkthrough' },
+  });
+  assert.equal(valid.roadmapMedia?.type, 'video');
+  assert.equal(valid.roadmapMedia?.caption, 'Walkthrough');
+
+  const invalid = mergeSectionContent('ivf', {
+    roadmapMedia: { type: 'video', url: 'https://evil.example/embed' },
+  });
+  assert.equal(invalid.roadmapMedia, null);
 });

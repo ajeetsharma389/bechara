@@ -34,6 +34,7 @@ import {
 import { BANGALORE_COST_TABLE, CostReferenceRow, MONEY_PITFALLS } from '../data/costsData';
 import { CustomPageItem, NavLinkItem } from '../utils/navigationHelpers';
 import { DEFAULT_DESIGN_SETTINGS, SiteDesignSettings } from '../utils/richText';
+import { MediaItem, normalizeMediaInput } from '../utils/mediaHelpers';
 
 export type CmsSectionId =
   | 'home'
@@ -102,6 +103,7 @@ export interface IvfCmsContent {
   kicker: string;
   title: string;
   subtitle: string;
+  roadmapMedia: MediaItem | null;
   whenToApproach: { condition: string; detail: string }[];
   roadmapPhases: IvfPhase[];
   prepItems: PrepChecklistItem[];
@@ -235,6 +237,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentBundle = {
     title: 'When & how of IVF',
     subtitle:
       'Know when approaching an IVF centre actually makes sense, walk through each step of a cycle, prepare calmly over 90 days, and learn practical ways to handle pain and emotions.',
+    roadmapMedia: null,
     whenToApproach: WHEN_TO_APPROACH_LIST,
     roadmapPhases: IVF_ROADMAP_PHASES,
     prepItems: PREP_CHECKLIST_ITEMS,
@@ -362,7 +365,9 @@ export function mergeSectionContent<K extends CmsSectionId>(
     const val = (override as Record<string, unknown>)[k];
     if (val === undefined || val === null) continue;
     const baseVal = (base as unknown as Record<string, unknown>)[k];
-    if (typeof baseVal === 'string' && typeof val === 'string' && val.trim().length > 0) {
+    if (k === 'roadmapMedia') {
+      merged[k] = normalizeMediaInput(val);
+    } else if (typeof baseVal === 'string' && typeof val === 'string' && val.trim().length > 0) {
       merged[k] = val;
     } else if (typeof baseVal === 'boolean' && typeof val === 'boolean') {
       merged[k] = val;
@@ -385,8 +390,8 @@ export function validateCmsSectionPayload(sectionId: CmsSectionId, payload: unkn
     return 'Content section must contain between 1 and 40 fields.';
   }
   const serializedSize = JSON.stringify(payload).length;
-  if (serializedSize > 120000) {
-    return `Section content for "${sectionId}" is too large (${Math.round(serializedSize / 1024)} KB). Please keep text concise.`;
+  if (serializedSize > 600000) {
+    return `Section content for "${sectionId}" is too large (${Math.round(serializedSize / 1024)} KB). Please use https:// links for large images or videos.`;
   }
   return null;
 }

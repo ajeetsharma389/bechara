@@ -12,6 +12,7 @@ import { useSiteContent } from '../context/ContentContext';
 import { PageRoute } from '../types';
 import { assessIvfReadiness, computeProgress, ReadinessInput } from '../utils/checklistHelpers';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { MediaEmbed } from './MediaEmbed';
 import { RichText } from './RichText';
 
 interface IvfJourneyViewProps {
@@ -206,6 +207,8 @@ export function IvfJourneyView({ onNavigate }: IvfJourneyViewProps) {
           </p>
         </div>
 
+        <MediaEmbed media={ivf.roadmapMedia} />
+
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           {ivf.roadmapPhases.map((phase, idx) => {
             const active = idx === selectedPhaseIndex;
@@ -283,6 +286,10 @@ export function IvfJourneyView({ onNavigate }: IvfJourneyViewProps) {
               <p className="mt-2 text-[15px] leading-relaxed text-[#2F4640]"><RichText text={activePhase.whatToExpect} /></p>
             </div>
           </div>
+
+          {activePhase.media && (
+            <MediaEmbed media={activePhase.media} className="mt-6" />
+          )}
         </div>
       </section>
 
