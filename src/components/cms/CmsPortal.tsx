@@ -36,6 +36,7 @@ import {
   UnderstandingEditor,
 } from './CmsEditors';
 import { CustomPagesEditor, NavigationEditor } from './CmsNavigationEditors';
+import { CmsSaveContext } from './CmsSaveAction';
 
 interface CmsPortalProps {
   onExitToSite: () => void;
@@ -82,6 +83,20 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
     setDrafts(content);
   }, [content]);
 
+  const isTabDirty = (tabId: CmsTabId): boolean => {
+    if (tabId === 'access') return false;
+    return JSON.stringify(drafts[tabId]) !== JSON.stringify(content[tabId]);
+  };
+
+  const isCurrentDirty = isTabDirty(activeTab);
+
+  const handleDiscard = () => {
+    if (activeTab === 'access') return;
+    setDrafts((prev) => ({ ...prev, [activeTab]: content[activeTab] }));
+    setStatusMessage('Discarded unsaved edits and restored the current live version.');
+    setErrorMessage(null);
+  };
+
   const handlePublish = async () => {
     if (activeTab === 'access') return;
     setSaving(true);
@@ -95,7 +110,7 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
         currentVersion
       );
       await refreshContent();
-      setStatusMessage(`Published live (version ${newVersion}). Changes are now visible on the main website.`);
+      setStatusMessage(`Saved & published live (version ${newVersion}). Changes are now visible on the main website.`);
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : 'Could not publish changes. Please try again.'
@@ -303,15 +318,23 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
                     <Icon className="h-4 w-4 shrink-0" />
                     <span>{tab.label}</span>
                   </span>
-                  {tabMeta?.hasOverride && (
-                    <span
-                      className={`font-mono text-[11px] tabular-nums ${
-                        isActive ? 'text-[#9ED8C6]' : 'text-[#0D7A67]'
-                      }`}
-                    >
-                      v{tabMeta.version}
-                    </span>
-                  )}
+                  <span className="flex items-center gap-1.5 shrink-0">
+                    {isTabDirty(tab.id) && (
+                      <span
+                        title="Unsaved changes"
+                        className="h-2 w-2 rounded-full bg-[#E0A100]"
+                      />
+                    )}
+                    {tabMeta?.hasOverride && (
+                      <span
+                        className={`font-mono text-[11px] tabular-nums ${
+                          isActive ? 'text-[#9ED8C6]' : 'text-[#0D7A67]'
+                        }`}
+                      >
+                        v{tabMeta.version}
+                      </span>
+                    )}
+                  </span>
                 </button>
               );
             })}
@@ -319,121 +342,186 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
         </aside>
 
         {/* Editor Area */}
-        <main className="lg:col-span-9 rounded-2xl border border-[#DCE6E2] bg-white overflow-hidden flex flex-col">
-          {/* Action Toolbar */}
-          <div className="flex flex-col gap-4 border-b border-[#E4ECE8] bg-[#F8FBFA] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h1 className="font-serif text-[23px] font-bold text-[#122621]">
-                {CMS_TABS.find((t) => t.id === activeTab)?.label}
-              </h1>
-              {activeMeta && (
-                <p className="mt-1 text-[13px] text-[#516861]">
-                  {activeMeta.hasOverride
-                    ? `Live custom version v${activeMeta.version}${activeMeta.updatedAt ? ` · Saved ${new Date(activeMeta.updatedAt).toLocaleString()}` : ''}`
-                    : 'Using built-in default content'}
-                </p>
+        <CmsSaveContext.Provider
+          value={{
+            dirty: isCurrentDirty,
+            saving,
+            resetting,
+            save: () => void handlePublish(),
+            discard: handleDiscard,
+          }}
+        >
+          <main className="lg:col-span-9 rounded-2xl border border-[#DCE6E2] bg-white overflow-clip flex flex-col">
+            {/* Sticky Action Toolbar */}
+            <div className="sticky top-[65px] z-30 flex flex-col gap-4 border-b border-[#E4ECE8] bg-[#F8FBFA]/95 backdrop-blur-xs px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-serif text-[23px] font-bold text-[#122621]">
+                    {CMS_TABS.find((t) => t.id === activeTab)?.label}
+                  </h1>
+                  {isCurrentDirty && (
+                    <span className="rounded-full border border-[#EED592] bg-[#FFF7DC] px-2.5 py-0.5 text-[11px] font-semibold text-[#7C4A00]">
+                      Unsaved changes
+                    </span>
+                  )}
+                </div>
+                {activeMeta && (
+                  <p className="mt-0.5 text-[13px] text-[#516861]">
+                    {activeMeta.hasOverride
+                      ? `Live custom version v${activeMeta.version}${activeMeta.updatedAt ? ` · Saved ${new Date(activeMeta.updatedAt).toLocaleString()}` : ''}`
+                      : 'Using built-in default content'}
+                  </p>
+                )}
+              </div>
+
+              {activeTab !== 'access' && (
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {isCurrentDirty && (
+                    <button
+                      type="button"
+                      onClick={handleDiscard}
+                      disabled={saving || resetting}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#EED592] bg-[#FFFDF2] px-3.5 py-1.5 text-[13px] font-semibold text-[#7C4A00] hover:bg-[#FFF7DC] disabled:opacity-50 whitespace-nowrap"
+                    >
+                      <span>Discard</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleReset()}
+                    disabled={saving || resetting}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#DCE6E2] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#435A53] hover:bg-[#F2F7F5] disabled:opacity-50 whitespace-nowrap"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>{resetting ? 'Resetting…' : 'Reset defaults'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handlePublish()}
+                    disabled={saving || resetting}
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0B4639] px-5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0D5B4B] disabled:opacity-50 whitespace-nowrap ${
+                      isCurrentDirty ? 'ring-2 ring-[#EED592]' : ''
+                    }`}
+                  >
+                    {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                    <span>{saving ? 'Saving…' : 'Save & Publish'}</span>
+                  </button>
+                </div>
               )}
             </div>
 
+            <div className="p-6 sm:p-8 space-y-6 flex-1">
+              {statusMessage && (
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#B9DCD0] bg-[#EAF4F0] px-4 py-3 text-[14px] text-[#0B4639]">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{statusMessage}</span>
+                </div>
+              )}
+
+              {errorMessage && (
+                <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-[#EED592] bg-[#FFF7DC] px-4 py-3 text-[14px] text-[#7C4A00]">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#965B00]" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
+              {activeTab === 'navigation' && (
+                <NavigationEditor
+                  draft={drafts.navigation}
+                  customPages={drafts.pages.customPages}
+                  onChange={(next) => setDrafts((p) => ({ ...p, navigation: next }))}
+                />
+              )}
+              {activeTab === 'pages' && (
+                <CustomPagesEditor
+                  draft={drafts.pages}
+                  onChange={(next) => setDrafts((p) => ({ ...p, pages: next }))}
+                />
+              )}
+              {activeTab === 'design' && (
+                <CmsDesignEditor
+                  draft={drafts.design}
+                  onChange={(next) => setDrafts((p) => ({ ...p, design: next }))}
+                />
+              )}
+              {activeTab === 'home' && (
+                <HomeEditor
+                  draft={drafts.home}
+                  onChange={(next) => setDrafts((p) => ({ ...p, home: next }))}
+                />
+              )}
+              {activeTab === 'understanding' && (
+                <UnderstandingEditor
+                  draft={drafts.understanding}
+                  onChange={(next) => setDrafts((p) => ({ ...p, understanding: next }))}
+                />
+              )}
+              {activeTab === 'ivf' && (
+                <IvfEditor
+                  draft={drafts.ivf}
+                  onChange={(next) => setDrafts((p) => ({ ...p, ivf: next }))}
+                />
+              )}
+              {activeTab === 'choosing' && (
+                <ChoosingEditor
+                  draft={drafts.choosing}
+                  onChange={(next) => setDrafts((p) => ({ ...p, choosing: next }))}
+                />
+              )}
+              {activeTab === 'costs' && (
+                <CostsEditor
+                  draft={drafts.costs}
+                  onChange={(next) => setDrafts((p) => ({ ...p, costs: next }))}
+                />
+              )}
+              {activeTab === 'assistant' && (
+                <AssistantEditor
+                  draft={drafts.assistant}
+                  onChange={(next) => setDrafts((p) => ({ ...p, assistant: next }))}
+                />
+              )}
+              {activeTab === 'access' && (
+                <CmsAccessPanel isOwnerAdmin={isOwnerAdmin} currentUserUid={user.uid} />
+              )}
+            </div>
+
+            {/* Sticky Bottom Save Bar */}
             {activeTab !== 'access' && (
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => void handleReset()}
-                  disabled={saving || resetting}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#DCE6E2] bg-white px-4 py-2 text-[13px] font-semibold text-[#435A53] hover:bg-[#F2F7F5] disabled:opacity-50 whitespace-nowrap"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>{resetting ? 'Resetting…' : 'Reset defaults'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handlePublish()}
-                  disabled={saving || resetting}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0B4639] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#0D5B4B] disabled:opacity-50 whitespace-nowrap"
-                >
-                  {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-                  <span>{saving ? 'Publishing…' : 'Publish live'}</span>
-                </button>
+              <div className="sticky bottom-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE6E2] bg-white/95 backdrop-blur-xs px-6 py-3.5 shadow-[0_-4px_16px_rgba(11,70,57,0.06)]">
+                <p className="text-[13px] font-medium text-[#435A53]">
+                  {isCurrentDirty ? (
+                    <span className="text-[#7C4A00]">
+                      You have unsaved changes in <strong>{CMS_TABS.find((t) => t.id === activeTab)?.label}</strong>.
+                    </span>
+                  ) : (
+                    <span>All changes in this section are saved live.</span>
+                  )}
+                </p>
+                <div className="flex items-center gap-2 shrink-0">
+                  {isCurrentDirty && (
+                    <button
+                      type="button"
+                      onClick={handleDiscard}
+                      disabled={saving || resetting}
+                      className="inline-flex min-h-[38px] items-center rounded-full border border-[#DCE6E2] bg-white px-4 py-1.5 text-[13px] font-semibold text-[#435A53] hover:bg-[#F2F7F5] disabled:opacity-50"
+                    >
+                      Discard
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handlePublish()}
+                    disabled={saving || resetting}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0B4639] px-5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0D5B4B] disabled:opacity-50 whitespace-nowrap"
+                  >
+                    {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                    <span>{saving ? 'Saving…' : 'Save & Publish'}</span>
+                  </button>
+                </div>
               </div>
             )}
-          </div>
-
-          <div className="p-6 sm:p-8 space-y-6 flex-1">
-            {statusMessage && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-[#B9DCD0] bg-[#EAF4F0] px-4 py-3 text-[14px] text-[#0B4639]">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{statusMessage}</span>
-              </div>
-            )}
-
-            {errorMessage && (
-              <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-[#EED592] bg-[#FFF7DC] px-4 py-3 text-[14px] text-[#7C4A00]">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#965B00]" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
-            {activeTab === 'navigation' && (
-              <NavigationEditor
-                draft={drafts.navigation}
-                customPages={drafts.pages.customPages}
-                onChange={(next) => setDrafts((p) => ({ ...p, navigation: next }))}
-              />
-            )}
-            {activeTab === 'pages' && (
-              <CustomPagesEditor
-                draft={drafts.pages}
-                onChange={(next) => setDrafts((p) => ({ ...p, pages: next }))}
-              />
-            )}
-            {activeTab === 'design' && (
-              <CmsDesignEditor
-                draft={drafts.design}
-                onChange={(next) => setDrafts((p) => ({ ...p, design: next }))}
-              />
-            )}
-            {activeTab === 'home' && (
-              <HomeEditor
-                draft={drafts.home}
-                onChange={(next) => setDrafts((p) => ({ ...p, home: next }))}
-              />
-            )}
-            {activeTab === 'understanding' && (
-              <UnderstandingEditor
-                draft={drafts.understanding}
-                onChange={(next) => setDrafts((p) => ({ ...p, understanding: next }))}
-              />
-            )}
-            {activeTab === 'ivf' && (
-              <IvfEditor
-                draft={drafts.ivf}
-                onChange={(next) => setDrafts((p) => ({ ...p, ivf: next }))}
-              />
-            )}
-            {activeTab === 'choosing' && (
-              <ChoosingEditor
-                draft={drafts.choosing}
-                onChange={(next) => setDrafts((p) => ({ ...p, choosing: next }))}
-              />
-            )}
-            {activeTab === 'costs' && (
-              <CostsEditor
-                draft={drafts.costs}
-                onChange={(next) => setDrafts((p) => ({ ...p, costs: next }))}
-              />
-            )}
-            {activeTab === 'assistant' && (
-              <AssistantEditor
-                draft={drafts.assistant}
-                onChange={(next) => setDrafts((p) => ({ ...p, assistant: next }))}
-              />
-            )}
-            {activeTab === 'access' && (
-              <CmsAccessPanel isOwnerAdmin={isOwnerAdmin} currentUserUid={user.uid} />
-            )}
-          </div>
-        </main>
+          </main>
+        </CmsSaveContext.Provider>
       </div>
     </div>
   );

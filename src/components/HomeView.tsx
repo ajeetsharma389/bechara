@@ -75,7 +75,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           <div className="max-w-[740px]">
             <p className="inline-flex items-center gap-2 text-[13px] font-medium text-[#CFE7DF] mb-6">
               <Stethoscope className="h-4 w-4 text-[#7DD0B8]" strokeWidth={1.8} />
-              <span>{home.heroKicker}</span>
+              <span><RichText text={home.heroKicker} /></span>
             </p>
 
             <h1 className="font-serif text-[clamp(2.25rem,4.4vw,3.55rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-white">
@@ -113,10 +113,10 @@ export function HomeView({ onNavigate }: HomeViewProps) {
       <section className="mx-auto max-w-[1220px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="max-w-xl">
           <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-[#0D7A67]">
-            {home.whyKicker}
+            <RichText text={home.whyKicker} />
           </p>
           <h2 className="mt-3 font-serif text-[clamp(1.85rem,3.4vw,2.65rem)] font-bold leading-[1.15] text-[#122621]">
-            {home.whyHeadline}
+            <RichText text={home.whyHeadline} />
           </h2>
         </div>
 

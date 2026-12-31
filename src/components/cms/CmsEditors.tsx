@@ -8,6 +8,7 @@ import {
   UnderstandingCmsContent,
 } from '../../lib/cmsSchema';
 import { RichTextField } from './RichTextField';
+import { SectionSaveButton } from './CmsSaveAction';
 
 const inputCls =
   'w-full rounded-xl border border-[#DCE6E2] bg-white px-3.5 py-2.5 text-[14px] text-[#122621] focus:border-[#0D5B4B] focus:outline-none focus:ring-2 focus:ring-[#0D5B4B]/20';
@@ -120,7 +121,7 @@ export function HomeEditor({
         <Field label="Brand name" value={draft.brandName} onChange={(v) => onChange({ ...draft, brandName: v })} />
         <Field label="Brand subtitle (footer)" value={draft.brandSubtitle} onChange={(v) => onChange({ ...draft, brandSubtitle: v })} />
       </div>
-      <Field label="Hero kicker" value={draft.heroKicker} onChange={(v) => onChange({ ...draft, heroKicker: v })} />
+      <Field label="Top hero tagline (above headline)" value={draft.heroKicker} onChange={(v) => onChange({ ...draft, heroKicker: v })} rich previewDark />
       <Field label="Hero headline" value={draft.heroHeadline} onChange={(v) => onChange({ ...draft, heroHeadline: v })} rich previewDark />
       <Field label="Hero subtitle" value={draft.heroSubtitle} onChange={(v) => onChange({ ...draft, heroSubtitle: v })} multiline previewDark />
       <div className="grid gap-4 sm:grid-cols-2">
@@ -129,10 +130,13 @@ export function HomeEditor({
       </div>
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-4">
-        <h3 className="font-serif text-[18px] font-bold text-[#122621]">Why Male-First cards</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-serif text-[18px] font-bold text-[#122621]">Why Male-First cards</h3>
+          <SectionSaveButton label="Save cards" />
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Section kicker" value={draft.whyKicker} onChange={(v) => onChange({ ...draft, whyKicker: v })} />
-          <Field label="Section headline" value={draft.whyHeadline} onChange={(v) => onChange({ ...draft, whyHeadline: v })} />
+          <Field label="Small label above heading" value={draft.whyKicker} onChange={(v) => onChange({ ...draft, whyKicker: v })} rich />
+          <Field label="Section headline" value={draft.whyHeadline} onChange={(v) => onChange({ ...draft, whyHeadline: v })} rich />
         </div>
         {draft.whyCards.map((card, idx) => (
           <div key={idx} className="rounded-xl border border-[#E4ECE8] bg-[#F8FBFA] p-4 space-y-3">
@@ -161,7 +165,10 @@ export function HomeEditor({
       </div>
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-4">
-        <h3 className="font-serif text-[18px] font-bold text-[#122621]">Path section, CTA banner &amp; footer</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-serif text-[18px] font-bold text-[#122621]">Path section, CTA banner &amp; footer</h3>
+          <SectionSaveButton label="Save footer & CTA" />
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Path headline" value={draft.pathHeadline} onChange={(v) => onChange({ ...draft, pathHeadline: v })} rich />
           <Field label="Path subtitle" value={draft.pathSubtitle} onChange={(v) => onChange({ ...draft, pathSubtitle: v })} rich />
@@ -189,10 +196,10 @@ export function UnderstandingEditor({
   return (
     <div className="space-y-7">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Page kicker" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
-        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich previewDark />
+        <Field label="Top page label (above title)" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
+        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich />
       </div>
-      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} previewDark />
+      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
       <div className="rounded-xl border border-[#EED592] bg-[#FFFDF2] p-4 space-y-3">
         <Field label="Disclaimer title" value={draft.disclaimerTitle} onChange={(v) => onChange({ ...draft, disclaimerTitle: v })} />
         <Field label="Disclaimer body" value={draft.disclaimerBody} onChange={(v) => onChange({ ...draft, disclaimerBody: v })} multiline rows={2} />
@@ -202,7 +209,10 @@ export function UnderstandingEditor({
       <Field label="Intro paragraph 2" value={draft.introParagraph2} onChange={(v) => onChange({ ...draft, introParagraph2: v })} multiline rows={2} />
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-4">
-        <h3 className="font-serif text-[18px] font-bold text-[#122621]">Highlight statistics</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-serif text-[18px] font-bold text-[#122621]">Highlight statistics</h3>
+          <SectionSaveButton label="Save stats" />
+        </div>
         <div className="grid gap-4 sm:grid-cols-3">
           {draft.stats.map((st, idx) => (
             <div key={idx} className="rounded-xl border border-[#E4ECE8] bg-[#F8FBFA] p-4 space-y-2">
@@ -245,9 +255,12 @@ export function UnderstandingEditor({
       </div>
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-4">
-        <h3 className="font-serif text-[18px] font-bold text-[#122621]">
-          WHO 6th edition semen analysis rows
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-serif text-[18px] font-bold text-[#122621]">
+            WHO 6th edition semen analysis rows
+          </h3>
+          <SectionSaveButton label="Save table" />
+        </div>
         {draft.semenParameters.map((p, idx) => (
           <div key={p.id} className="rounded-xl border border-[#E4ECE8] bg-[#F8FBFA] p-4 space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -309,13 +322,16 @@ export function IvfEditor({
   return (
     <div className="space-y-7">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Page kicker" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
-        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich previewDark />
+        <Field label="Top page label (above title)" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
+        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich />
       </div>
-      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} previewDark />
+      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-4">
-        <h3 className="font-serif text-[18px] font-bold text-[#122621]">IVF roadmap phases</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-serif text-[18px] font-bold text-[#122621]">IVF roadmap phases</h3>
+          <SectionSaveButton label="Save roadmap" />
+        </div>
         {draft.roadmapPhases.map((phase, idx) => (
           <div key={phase.number} className="rounded-xl border border-[#E4ECE8] bg-[#F8FBFA] p-4 space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -365,7 +381,10 @@ export function IvfEditor({
       </div>
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-4">
-        <h3 className="font-serif text-[18px] font-bold text-[#122621]">Emotional coping strategies</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-serif text-[18px] font-bold text-[#122621]">Emotional coping strategies</h3>
+          <SectionSaveButton label="Save strategies" />
+        </div>
         {draft.emotionalStrategies.map((item, idx) => (
           <div key={idx} className="rounded-xl border border-[#E4ECE8] bg-[#F8FBFA] p-4 space-y-2">
             <Field
@@ -405,10 +424,10 @@ export function ChoosingEditor({
   return (
     <div className="space-y-7">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Page kicker" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
-        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich previewDark />
+        <Field label="Top page label (above title)" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
+        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich />
       </div>
-      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} previewDark />
+      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
 
       <div className="border-t border-[#E4ECE8] pt-6">
         <StringListEditor
@@ -429,30 +448,33 @@ export function ChoosingEditor({
       </div>
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-serif text-[18px] font-bold text-[#122621]">
             Centre checklist items ({draft.checklist.length})
           </h3>
-          <button
-            type="button"
-            onClick={() =>
-              onChange({
-                ...draft,
-                checklist: [
-                  ...draft.checklist,
-                  {
-                    id: `c${Date.now()}`,
-                    category: 'Registration & Doctors',
-                    text: '',
-                  },
-                ],
-              })
-            }
-            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE6E2] bg-[#F4F8F6] px-2.5 py-1 text-[12px] font-semibold text-[#0B4639] hover:bg-[#E7F0EC]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add item</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <SectionSaveButton label="Save checklist" />
+            <button
+              type="button"
+              onClick={() =>
+                onChange({
+                  ...draft,
+                  checklist: [
+                    ...draft.checklist,
+                    {
+                      id: `c${Date.now()}`,
+                      category: 'Registration & Doctors',
+                      text: '',
+                    },
+                  ],
+                })
+              }
+              className="inline-flex items-center gap-1 rounded-lg border border-[#DCE6E2] bg-[#F4F8F6] px-2.5 py-1 text-[12px] font-semibold text-[#0B4639] hover:bg-[#E7F0EC]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add item</span>
+            </button>
+          </div>
         </div>
 
         <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
@@ -518,34 +540,37 @@ export function CostsEditor({
   return (
     <div className="space-y-7">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Page kicker" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
-        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich previewDark />
+        <Field label="Top page label (above title)" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
+        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich />
       </div>
-      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} previewDark />
+      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
       <div className="rounded-xl border border-[#EED592] bg-[#FFFDF2] p-4 space-y-3">
         <Field label="Disclaimer title" value={draft.disclaimerTitle} onChange={(v) => onChange({ ...draft, disclaimerTitle: v })} />
         <Field label="Disclaimer body" value={draft.disclaimerBody} onChange={(v) => onChange({ ...draft, disclaimerBody: v })} multiline rows={2} />
       </div>
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-serif text-[18px] font-bold text-[#122621]">Bangalore ₹ cost table</h3>
-          <button
-            type="button"
-            onClick={() =>
-              onChange({
-                ...draft,
-                costTable: [
-                  ...draft.costTable,
-                  { stage: 'Diagnosis', item: '', range: '₹', notes: '' },
-                ],
-              })
-            }
-            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE6E2] bg-[#F4F8F6] px-2.5 py-1 text-[12px] font-semibold text-[#0B4639] hover:bg-[#E7F0EC]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add row</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <SectionSaveButton label="Save cost table" />
+            <button
+              type="button"
+              onClick={() =>
+                onChange({
+                  ...draft,
+                  costTable: [
+                    ...draft.costTable,
+                    { stage: 'Diagnosis', item: '', range: '₹', notes: '' },
+                  ],
+                })
+              }
+              className="inline-flex items-center gap-1 rounded-lg border border-[#DCE6E2] bg-[#F4F8F6] px-2.5 py-1 text-[12px] font-semibold text-[#0B4639] hover:bg-[#E7F0EC]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add row</span>
+            </button>
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -634,10 +659,10 @@ export function AssistantEditor({
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Page kicker" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
-        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich previewDark />
+        <Field label="Top page label (above title)" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
+        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich />
       </div>
-      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} previewDark />
+      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
       <div className="rounded-xl border border-[#EED592] bg-[#FFFDF2] p-4 space-y-3">
         <Field label="Safety banner title" value={draft.disclaimerTitle} onChange={(v) => onChange({ ...draft, disclaimerTitle: v })} />
         <Field label="Safety banner body" value={draft.disclaimerBody} onChange={(v) => onChange({ ...draft, disclaimerBody: v })} multiline rows={2} />
@@ -649,6 +674,9 @@ export function AssistantEditor({
         addLabel="Add starter question"
       />
       <Field label="Privacy footnote" value={draft.privacyNote} onChange={(v) => onChange({ ...draft, privacyNote: v })} />
+      <div className="flex justify-end pt-2">
+        <SectionSaveButton label="Save assistant copy" />
+      </div>
     </div>
   );
 }

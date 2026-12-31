@@ -17,6 +17,7 @@ import {
   NavLinkItem,
 } from '../../utils/navigationHelpers';
 import { RichTextField } from './RichTextField';
+import { SectionSaveButton } from './CmsSaveAction';
 
 const inputCls =
   'w-full rounded-xl border border-[#DCE6E2] bg-white px-3.5 py-2 text-[14px] text-[#122621] focus:border-[#0D5B4B] focus:outline-none focus:ring-2 focus:ring-[#0D5B4B]/20';
@@ -103,9 +104,12 @@ export function NavigationEditor({
   return (
     <div className="space-y-7">
       <div className="rounded-xl border border-[#DCE6E2] bg-[#F8FBFA] p-5 space-y-4">
-        <h3 className="font-serif text-[18px] font-bold text-[#122621]">
-          Header action button
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-serif text-[18px] font-bold text-[#122621]">
+            Header action button
+          </h3>
+          <SectionSaveButton label="Save header" />
+        </div>
         <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
           <div>
             <label className={labelCls}>Button label</label>
@@ -138,14 +142,17 @@ export function NavigationEditor({
               Reorder items with the up/down arrows, rename headings, toggle where each link appears, or add links to custom pages.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleAddLink}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0B4639] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0D5B4B] whitespace-nowrap"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add link / card</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <SectionSaveButton label="Save menu order" />
+            <button
+              type="button"
+              onClick={handleAddLink}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0B4639] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0D5B4B] whitespace-nowrap"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add link / card</span>
+            </button>
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -398,14 +405,17 @@ export function CustomPagesEditor({
             Create extra standalone pages. After publishing here, go to <strong>Headers &amp; Links</strong> to place a page in the top menu, footer, or homepage cards.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleCreatePage}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0B4639] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0D5B4B] whitespace-nowrap"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          <span>Create new page</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <SectionSaveButton label="Save pages" />
+          <button
+            type="button"
+            onClick={handleCreatePage}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0B4639] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0D5B4B] whitespace-nowrap"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Create new page</span>
+          </button>
+        </div>
       </div>
 
       {draft.customPages.length === 0 ? (
