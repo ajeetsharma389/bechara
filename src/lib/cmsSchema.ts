@@ -33,6 +33,7 @@ import {
 } from '../data/choosingCentreData';
 import { BANGALORE_COST_TABLE, CostReferenceRow, MONEY_PITFALLS } from '../data/costsData';
 import { CustomPageItem, NavLinkItem } from '../utils/navigationHelpers';
+import { DEFAULT_DESIGN_SETTINGS, SiteDesignSettings } from '../utils/richText';
 
 export type CmsSectionId =
   | 'home'
@@ -42,7 +43,8 @@ export type CmsSectionId =
   | 'costs'
   | 'assistant'
   | 'navigation'
-  | 'pages';
+  | 'pages'
+  | 'design';
 
 export const ALL_CMS_SECTION_IDS: CmsSectionId[] = [
   'home',
@@ -53,6 +55,7 @@ export const ALL_CMS_SECTION_IDS: CmsSectionId[] = [
   'assistant',
   'navigation',
   'pages',
+  'design',
 ];
 
 export interface HomeCmsContent {
@@ -155,6 +158,7 @@ export interface SiteContentBundle {
   assistant: AssistantCmsContent;
   navigation: NavigationCmsContent;
   pages: PagesCmsContent;
+  design: SiteDesignSettings;
 }
 
 export interface CmsSectionMeta {
@@ -341,6 +345,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentBundle = {
   pages: {
     customPages: [],
   },
+  design: DEFAULT_DESIGN_SETTINGS,
 };
 
 export function mergeSectionContent<K extends CmsSectionId>(

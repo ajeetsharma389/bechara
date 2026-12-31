@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useSiteContent } from '../context/ContentContext';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { RichText } from './RichText';
 
 interface ChatMessage {
   id: string;
@@ -136,10 +137,10 @@ export function AssistantView() {
               {a.kicker}
             </p>
             <h1 className="mt-2 font-serif text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.1] tracking-[-0.02em] text-[#122621]">
-              {a.title}
+              <RichText text={a.title} />
             </h1>
             <p className="mt-3 text-[16px] leading-relaxed text-[#435A53]">
-              {a.subtitle}
+              <RichText text={a.subtitle} />
             </p>
           </div>
           <div className="shrink-0 text-left sm:text-right">
@@ -293,7 +294,7 @@ export function AssistantView() {
           </div>
           <p className="mt-2.5 flex items-center gap-1.5 text-[12px] text-[#5B736B]">
             <ShieldCheck className="h-3.5 w-3.5 text-[#0D7A67]" />
-            <span>{a.privacyNote}</span>
+            <span><RichText text={a.privacyNote} /></span>
           </p>
         </form>
       </section>

@@ -1,4 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
+import { RichText } from './RichText';
 
 interface DisclaimerBannerProps {
   title?: string;
@@ -17,8 +18,12 @@ export function DisclaimerBanner({
       <div className="flex items-start gap-3.5">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#965B00]" strokeWidth={2} />
         <div className="space-y-1">
-          <p className="text-[14px] font-semibold text-[#6E4000]">{title}</p>
-          <p className="text-[14px] leading-relaxed text-[#7C4A00]">{body}</p>
+          <p className="text-[14px] font-semibold text-[#6E4000]">
+            <RichText text={title} />
+          </p>
+          <p className="text-[14px] leading-relaxed text-[#7C4A00]">
+            <RichText text={body} />
+          </p>
         </div>
       </div>
     </div>

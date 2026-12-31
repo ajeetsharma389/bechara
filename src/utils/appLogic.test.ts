@@ -11,6 +11,12 @@ import {
   sanitizeNavigationTarget,
   slugifyPageId,
 } from './navigationHelpers';
+import {
+  DEFAULT_DESIGN_SETTINGS,
+  parseRichText,
+  stripRichTextFormatting,
+  wrapSelection,
+} from './richText';
 
 test('formatINR formats Indian lakh and thousand grouping accurately', () => {
   assert.equal(formatINR(500), '₹500');
@@ -229,4 +235,46 @@ test('getHeaderNavLinks and findPublishedCustomPage filter hidden/draft items sa
 test('mergeSectionContent allows empty customPages array when deleting all custom pages', () => {
   const merged = mergeSectionContent('pages', { customPages: [] });
   assert.deepEqual(merged.customPages, []);
+});
+
+test('parseRichText handles formatting tokens, nested styles, breaks, and rejects unapproved colors', () => {
+  const nodes = parseRichText(
+    'Hi **bold *it*** __un__ ==hl== [color:#0B4639]ok[/color] [color:#ff00ff]blocked[/color] [font:mono]code[/font] [size:lg]big[/size]\nnext'
+  );
+  assert.equal(nodes.find((n) => n.type === 'bold')?.children?.[1]?.type, 'italic');
+  assert.ok(nodes.some((n) => n.type === 'underline'));
+  assert.ok(nodes.some((n) => n.type === 'highlight'));
+  assert.ok(nodes.some((n) => n.type === 'color' && n.value === '#0B4639'));
+  assert.ok(!nodes.some((n) => n.type === 'color' && n.value === '#FF00FF'));
+  assert.ok(nodes.some((n) => n.type === 'text' && n.text === 'blocked'));
+  assert.ok(nodes.some((n) => n.type === 'font' && n.value === 'mono'));
+  assert.ok(nodes.some((n) => n.type === 'size' && n.value === 'lg'));
+  assert.ok(nodes.some((n) => n.type === 'break'));
+});
+
+test('stripRichTextFormatting removes tokens while keeping plain readable text', () => {
+  const raw = '[font:serif][color:#C86446]**Check** *first*, __then__ ==decide==[/color][/font]';
+  assert.equal(stripRichTextFormatting(raw), 'Check first, then decide');
+});
+
+test('wrapSelection wraps selected range or inserts placeholder when collapsed', () => {
+  const wrapped = wrapSelection('Hello world', 6, 11, '**', '**');
+  assert.equal(wrapped.value, 'Hello **world**');
+  assert.equal(wrapped.nextStart, 8);
+  assert.equal(wrapped.nextEnd, 13);
+
+  const inserted = wrapSelection('Hi ', 3, 3, '*', '*', 'word');
+  assert.equal(inserted.value, 'Hi *word*');
+  assert.equal(inserted.nextStart, 4);
+  assert.equal(inserted.nextEnd, 8);
+});
+
+test('mergeSectionContent hydrates valid global design settings safely', () => {
+  const merged = mergeSectionContent('design', {
+    headingFont: 'Playfair Display',
+    baseFontSize: '18px',
+  });
+  assert.equal(merged.headingFont, 'Playfair Display');
+  assert.equal(merged.baseFontSize, '18px');
+  assert.equal(merged.bodyFont, DEFAULT_DESIGN_SETTINGS.bodyFont);
 });

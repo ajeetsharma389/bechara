@@ -14,6 +14,7 @@ import {
 import { useSiteContent } from '../context/ContentContext';
 import { PageRoute } from '../types';
 import { getHomeGridCards, NavIconKey } from '../utils/navigationHelpers';
+import { RichText } from './RichText';
 
 interface HomeViewProps {
   onNavigate: (route: PageRoute) => void;
@@ -78,11 +79,11 @@ export function HomeView({ onNavigate }: HomeViewProps) {
             </p>
 
             <h1 className="font-serif text-[clamp(2.25rem,4.4vw,3.55rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-white">
-              {home.heroHeadline}
+              <RichText text={home.heroHeadline} />
             </h1>
 
             <p className="mt-6 max-w-xl text-[16px] sm:text-[18px] leading-relaxed text-[#CFE0DA]">
-              {home.heroSubtitle}
+              <RichText text={home.heroSubtitle} />
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-3.5">
@@ -130,7 +131,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
                   {card.title}
                 </h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-[#435A53]">
-                  {card.body}
+                  <RichText text={card.body} />
                 </p>
               </article>
             );
@@ -143,10 +144,10 @@ export function HomeView({ onNavigate }: HomeViewProps) {
         <div className="mx-auto max-w-[1220px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="max-w-xl">
             <h2 className="font-serif text-[clamp(1.85rem,3.4vw,2.65rem)] font-bold leading-[1.15] text-[#122621]">
-              {home.pathHeadline}
+              <RichText text={home.pathHeadline} />
             </h2>
             <p className="mt-3 text-[15px] text-[#435A53]">
-              {home.pathSubtitle}
+              <RichText text={home.pathSubtitle} />
             </p>
           </div>
 
@@ -222,10 +223,10 @@ export function HomeView({ onNavigate }: HomeViewProps) {
         <div className="flex flex-col gap-6 rounded-3xl bg-[#0C2520] px-7 py-10 text-white dot-grid-dark sm:px-12 sm:py-12 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="font-serif text-[clamp(1.65rem,3vw,2.35rem)] font-bold text-white">
-              {home.ctaBannerTitle}
+              <RichText text={home.ctaBannerTitle} />
             </h2>
             <p className="mt-2 text-[15px] text-[#BBD2CA]">
-              {home.ctaBannerSubtitle}
+              <RichText text={home.ctaBannerSubtitle} />
             </p>
           </div>
           <button

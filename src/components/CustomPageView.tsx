@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, MessageSquare } from 'lucide-react';
 import { CustomPageItem } from '../utils/navigationHelpers';
 import { PageRoute } from '../types';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { RichText } from './RichText';
 
 interface CustomPageViewProps {
   page: CustomPageItem;
@@ -33,11 +34,11 @@ export function CustomPageView({ page, onNavigate }: CustomPageViewProps) {
             </p>
           )}
           <h1 className="mt-2 font-serif text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-white">
-            {page.title}
+            <RichText text={page.title} />
           </h1>
           {page.subtitle && (
             <p className="mt-4 max-w-2xl text-[16px] sm:text-[17px] leading-relaxed text-[#CFE0DA]">
-              {page.subtitle}
+              <RichText text={page.subtitle} />
             </p>
           )}
         </div>
@@ -68,7 +69,7 @@ export function CustomPageView({ page, onNavigate }: CustomPageViewProps) {
               >
                 {section.heading && (
                   <h2 className="font-serif text-[23px] font-bold text-[#122621] leading-snug">
-                    {section.heading}
+                    <RichText text={section.heading} />
                   </h2>
                 )}
                 {section.body &&
@@ -81,7 +82,7 @@ export function CustomPageView({ page, onNavigate }: CustomPageViewProps) {
                         key={idx}
                         className="text-[15.5px] leading-relaxed text-[#354C45]"
                       >
-                        {para}
+                        <RichText text={para} />
                       </p>
                     ))}
                 {section.bullets.filter((b) => b.trim()).length > 0 && (
@@ -98,7 +99,9 @@ export function CustomPageView({ page, onNavigate }: CustomPageViewProps) {
                             className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0D7A67]"
                             aria-hidden="true"
                           />
-                          <span>{bullet}</span>
+                          <span>
+                            <RichText text={bullet} />
+                          </span>
                         </li>
                       ))}
                   </ul>

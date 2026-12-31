@@ -19,12 +19,14 @@ import {
   Save,
   ShieldCheck,
   Sprout,
+  Type,
   Users,
 } from 'lucide-react';
 import { useSiteContent } from '../../context/ContentContext';
 import { CmsSectionId, DEFAULT_SITE_CONTENT, SiteContentBundle } from '../../lib/cmsSchema';
 import { publishCmsSection, resetCmsSectionToDefault } from '../../lib/cmsService';
 import { CmsAccessPanel } from './CmsAccessPanel';
+import { CmsDesignEditor } from './CmsDesignEditor';
 import {
   AssistantEditor,
   ChoosingEditor,
@@ -44,6 +46,7 @@ type CmsTabId = CmsSectionId | 'access';
 const CMS_TABS: { id: CmsTabId; label: string; icon: typeof Home }[] = [
   { id: 'navigation', label: 'Headers & Links', icon: LayoutList },
   { id: 'pages', label: 'Custom Pages', icon: FilePlus2 },
+  { id: 'design', label: 'Design & Fonts', icon: Type },
   { id: 'home', label: 'Home & Footer', icon: Home },
   { id: 'understanding', label: '01 Understanding', icon: Microscope },
   { id: 'ivf', label: '02 When & How of IVF', icon: ClipboardList },
@@ -382,6 +385,12 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
               <CustomPagesEditor
                 draft={drafts.pages}
                 onChange={(next) => setDrafts((p) => ({ ...p, pages: next }))}
+              />
+            )}
+            {activeTab === 'design' && (
+              <CmsDesignEditor
+                draft={drafts.design}
+                onChange={(next) => setDrafts((p) => ({ ...p, design: next }))}
               />
             )}
             {activeTab === 'home' && (

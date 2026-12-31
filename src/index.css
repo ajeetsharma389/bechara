@@ -28,12 +28,14 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+    font-size: var(--site-font-size, 16px);
     background-color: #f6f9f8;
     color: #122621;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-serif);
+    font-weight: var(--site-heading-weight, 700);
     text-wrap: balance;
   }
 }

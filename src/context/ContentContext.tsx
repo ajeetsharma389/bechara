@@ -12,6 +12,11 @@ import {
   loadPublishedSiteContent,
 } from '../lib/cmsService';
 import { auth, googleProvider, testFirestoreConnection } from '../lib/firebase';
+import {
+  BODY_FONT_STACKS,
+  HEADING_FONT_STACKS,
+  MONO_FONT_STACKS,
+} from '../utils/richText';
 
 interface ContentContextValue {
   content: SiteContentBundle;
@@ -61,6 +66,16 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     void testFirestoreConnection();
     void refreshContent();
   }, [refreshContent]);
+
+  useEffect(() => {
+    const design = content.design;
+    const root = document.documentElement;
+    root.style.setProperty('--font-serif', HEADING_FONT_STACKS[design.headingFont] || HEADING_FONT_STACKS.Lora);
+    root.style.setProperty('--font-sans', BODY_FONT_STACKS[design.bodyFont] || BODY_FONT_STACKS['Plus Jakarta Sans']);
+    root.style.setProperty('--font-mono', MONO_FONT_STACKS[design.monoFont] || MONO_FONT_STACKS['JetBrains Mono']);
+    root.style.setProperty('--site-font-size', design.baseFontSize || '16px');
+    root.style.setProperty('--site-heading-weight', design.headingWeight || '700');
+  }, [content.design]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {

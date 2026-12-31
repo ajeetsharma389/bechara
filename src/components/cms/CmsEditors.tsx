@@ -7,6 +7,7 @@ import {
   IvfCmsContent,
   UnderstandingCmsContent,
 } from '../../lib/cmsSchema';
+import { RichTextField } from './RichTextField';
 
 const inputCls =
   'w-full rounded-xl border border-[#DCE6E2] bg-white px-3.5 py-2.5 text-[14px] text-[#122621] focus:border-[#0D5B4B] focus:outline-none focus:ring-2 focus:ring-[#0D5B4B]/20';
@@ -18,31 +19,38 @@ function Field({
   onChange,
   multiline = false,
   rows = 3,
+  rich = false,
+  previewDark = false,
 }: {
   label: string;
   value: string;
   onChange: (val: string) => void;
   multiline?: boolean;
   rows?: number;
+  rich?: boolean;
+  previewDark?: boolean;
 }) {
+  if (multiline || rich) {
+    return (
+      <RichTextField
+        label={label}
+        value={value}
+        onChange={onChange}
+        multiline={multiline}
+        rows={rows}
+        previewDark={previewDark}
+      />
+    );
+  }
   return (
     <div>
       <label className={labelCls}>{label}</label>
-      {multiline ? (
-        <textarea
-          rows={rows}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className={inputCls}
-        />
-      ) : (
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className={inputCls}
-        />
-      )}
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={inputCls}
+      />
     </div>
   );
 }
@@ -113,8 +121,8 @@ export function HomeEditor({
         <Field label="Brand subtitle (footer)" value={draft.brandSubtitle} onChange={(v) => onChange({ ...draft, brandSubtitle: v })} />
       </div>
       <Field label="Hero kicker" value={draft.heroKicker} onChange={(v) => onChange({ ...draft, heroKicker: v })} />
-      <Field label="Hero headline" value={draft.heroHeadline} onChange={(v) => onChange({ ...draft, heroHeadline: v })} />
-      <Field label="Hero subtitle" value={draft.heroSubtitle} onChange={(v) => onChange({ ...draft, heroSubtitle: v })} multiline />
+      <Field label="Hero headline" value={draft.heroHeadline} onChange={(v) => onChange({ ...draft, heroHeadline: v })} rich previewDark />
+      <Field label="Hero subtitle" value={draft.heroSubtitle} onChange={(v) => onChange({ ...draft, heroSubtitle: v })} multiline previewDark />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Primary hero button" value={draft.primaryCtaLabel} onChange={(v) => onChange({ ...draft, primaryCtaLabel: v })} />
         <Field label="Secondary hero button" value={draft.secondaryCtaLabel} onChange={(v) => onChange({ ...draft, secondaryCtaLabel: v })} />
@@ -155,12 +163,12 @@ export function HomeEditor({
       <div className="border-t border-[#E4ECE8] pt-6 space-y-4">
         <h3 className="font-serif text-[18px] font-bold text-[#122621]">Path section, CTA banner &amp; footer</h3>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Path headline" value={draft.pathHeadline} onChange={(v) => onChange({ ...draft, pathHeadline: v })} />
-          <Field label="Path subtitle" value={draft.pathSubtitle} onChange={(v) => onChange({ ...draft, pathSubtitle: v })} />
+          <Field label="Path headline" value={draft.pathHeadline} onChange={(v) => onChange({ ...draft, pathHeadline: v })} rich />
+          <Field label="Path subtitle" value={draft.pathSubtitle} onChange={(v) => onChange({ ...draft, pathSubtitle: v })} rich />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Bottom CTA title" value={draft.ctaBannerTitle} onChange={(v) => onChange({ ...draft, ctaBannerTitle: v })} />
-          <Field label="Bottom CTA subtitle" value={draft.ctaBannerSubtitle} onChange={(v) => onChange({ ...draft, ctaBannerSubtitle: v })} />
+          <Field label="Bottom CTA title" value={draft.ctaBannerTitle} onChange={(v) => onChange({ ...draft, ctaBannerTitle: v })} rich previewDark />
+          <Field label="Bottom CTA subtitle" value={draft.ctaBannerSubtitle} onChange={(v) => onChange({ ...draft, ctaBannerSubtitle: v })} rich previewDark />
         </div>
         <Field label="Footer description" value={draft.footerTagline} onChange={(v) => onChange({ ...draft, footerTagline: v })} multiline rows={2} />
         <Field label="Neutrality pledge" value={draft.footerNeutralityPledge} onChange={(v) => onChange({ ...draft, footerNeutralityPledge: v })} />
@@ -182,9 +190,9 @@ export function UnderstandingEditor({
     <div className="space-y-7">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Page kicker" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
-        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} />
+        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich previewDark />
       </div>
-      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
+      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} previewDark />
       <div className="rounded-xl border border-[#EED592] bg-[#FFFDF2] p-4 space-y-3">
         <Field label="Disclaimer title" value={draft.disclaimerTitle} onChange={(v) => onChange({ ...draft, disclaimerTitle: v })} />
         <Field label="Disclaimer body" value={draft.disclaimerBody} onChange={(v) => onChange({ ...draft, disclaimerBody: v })} multiline rows={2} />
@@ -302,9 +310,9 @@ export function IvfEditor({
     <div className="space-y-7">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Page kicker" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
-        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} />
+        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich previewDark />
       </div>
-      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
+      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} previewDark />
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-4">
         <h3 className="font-serif text-[18px] font-bold text-[#122621]">IVF roadmap phases</h3>
@@ -398,9 +406,9 @@ export function ChoosingEditor({
     <div className="space-y-7">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Page kicker" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
-        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} />
+        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich previewDark />
       </div>
-      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
+      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} previewDark />
 
       <div className="border-t border-[#E4ECE8] pt-6">
         <StringListEditor
@@ -511,9 +519,9 @@ export function CostsEditor({
     <div className="space-y-7">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Page kicker" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
-        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} />
+        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich previewDark />
       </div>
-      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
+      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} previewDark />
       <div className="rounded-xl border border-[#EED592] bg-[#FFFDF2] p-4 space-y-3">
         <Field label="Disclaimer title" value={draft.disclaimerTitle} onChange={(v) => onChange({ ...draft, disclaimerTitle: v })} />
         <Field label="Disclaimer body" value={draft.disclaimerBody} onChange={(v) => onChange({ ...draft, disclaimerBody: v })} multiline rows={2} />
@@ -627,9 +635,9 @@ export function AssistantEditor({
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Page kicker" value={draft.kicker} onChange={(v) => onChange({ ...draft, kicker: v })} />
-        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} />
+        <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich previewDark />
       </div>
-      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
+      <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} previewDark />
       <div className="rounded-xl border border-[#EED592] bg-[#FFFDF2] p-4 space-y-3">
         <Field label="Safety banner title" value={draft.disclaimerTitle} onChange={(v) => onChange({ ...draft, disclaimerTitle: v })} />
         <Field label="Safety banner body" value={draft.disclaimerBody} onChange={(v) => onChange({ ...draft, disclaimerBody: v })} multiline rows={2} />

@@ -18,6 +18,7 @@ import {
   filterChecklistItems,
 } from '../utils/checklistHelpers';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { RichText } from './RichText';
 
 interface ChoosingCentreViewProps {
   onNavigate: (route: PageRoute) => void;
@@ -108,10 +109,10 @@ export function ChoosingCentreView({ onNavigate }: ChoosingCentreViewProps) {
             {c.kicker}
           </p>
           <h1 className="mt-2 font-serif text-[clamp(2.2rem,4.2vw,3.4rem)] font-bold leading-[1.08] tracking-[-0.02em] text-[#122621]">
-            {c.title}
+            <RichText text={c.title} />
           </h1>
           <p className="mt-4 text-[17px] leading-relaxed text-[#435A53]">
-            {c.subtitle}
+            <RichText text={c.subtitle} />
           </p>
         </div>
         <DisclaimerBanner />
@@ -133,7 +134,7 @@ export function ChoosingCentreView({ onNavigate }: ChoosingCentreViewProps) {
             <article key={item.title} className="rounded-2xl border border-[#DCE6E2] bg-white p-6">
               <ShieldCheck className="h-5 w-5 text-[#0D7A67]" strokeWidth={1.8} />
               <h3 className="mt-4 font-serif text-[18px] font-bold text-[#122621]">{item.title}</h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#435A53]">{item.detail}</p>
+              <p className="mt-2 text-[14px] leading-relaxed text-[#435A53]"><RichText text={item.detail} /></p>
             </article>
           ))}
         </div>
@@ -248,7 +249,7 @@ export function ChoosingCentreView({ onNavigate }: ChoosingCentreViewProps) {
                             isChecked ? 'line-through text-[#6A827A]' : 'text-[#122621]'
                           }`}
                         >
-                          {item.text}
+                          <RichText text={item.text} />
                         </p>
                         <p className="mt-1 text-[12px] text-[#607870]">{item.category}</p>
                       </div>
@@ -279,7 +280,7 @@ export function ChoosingCentreView({ onNavigate }: ChoosingCentreViewProps) {
           </div>
           <ol className="space-y-3 list-decimal list-inside text-[15px] leading-relaxed text-[#2F4640]">
             {c.consultationQuestions.map((q) => (
-              <li key={q}>{q}</li>
+              <li key={q}><RichText text={q} /></li>
             ))}
           </ol>
         </div>
@@ -295,7 +296,7 @@ export function ChoosingCentreView({ onNavigate }: ChoosingCentreViewProps) {
             {c.redFlags.map((flag) => (
               <li key={flag} className="text-[14px] leading-relaxed text-[#7C4A00] flex items-start gap-2.5">
                 <span aria-hidden="true" className="font-bold text-[#965B00]">•</span>
-                <span>{flag}</span>
+                <span><RichText text={flag} /></span>
               </li>
             ))}
           </ul>

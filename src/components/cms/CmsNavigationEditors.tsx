@@ -16,6 +16,7 @@ import {
   NavIconKey,
   NavLinkItem,
 } from '../../utils/navigationHelpers';
+import { RichTextField } from './RichTextField';
 
 const inputCls =
   'w-full rounded-xl border border-[#DCE6E2] bg-white px-3.5 py-2 text-[14px] text-[#122621] focus:border-[#0D5B4B] focus:outline-none focus:ring-2 focus:ring-[#0D5B4B]/20';
@@ -520,17 +521,14 @@ export function CustomPagesEditor({
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={labelCls}>Page title (H1 heading)</label>
-                  <input
-                    type="text"
-                    value={activePage.title}
-                    onChange={(e) =>
-                      handleUpdatePage(selectedIndex, { title: e.target.value })
-                    }
-                    className={inputCls}
-                  />
-                </div>
+                <RichTextField
+                  label="Page title (H1 heading)"
+                  value={activePage.title}
+                  onChange={(val) =>
+                    handleUpdatePage(selectedIndex, { title: val })
+                  }
+                  previewDark
+                />
                 <div>
                   <label className={labelCls}>Kicker label</label>
                   <input
@@ -558,17 +556,16 @@ export function CustomPagesEditor({
                 </div>
               </div>
 
-              <div>
-                <label className={labelCls}>Intro subtitle</label>
-                <textarea
-                  rows={2}
-                  value={activePage.subtitle}
-                  onChange={(e) =>
-                    handleUpdatePage(selectedIndex, { subtitle: e.target.value })
-                  }
-                  className={inputCls}
-                />
-              </div>
+              <RichTextField
+                label="Intro subtitle"
+                value={activePage.subtitle}
+                multiline
+                rows={2}
+                previewDark
+                onChange={(val) =>
+                  handleUpdatePage(selectedIndex, { subtitle: val })
+                }
+              />
 
               <div className="rounded-xl border border-[#EED592] bg-[#FFFDF2] p-4 space-y-3">
                 <label className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#7C4A00] cursor-pointer">
@@ -685,27 +682,26 @@ export function CustomPagesEditor({
                       </div>
                     </div>
 
-                    <input
-                      type="text"
-                      placeholder="Section heading"
+                    <RichTextField
+                      label="Section heading"
                       value={sec.heading}
-                      onChange={(e) => {
+                      onChange={(val) => {
                         const nextSecs = [...activePage.sections];
-                        nextSecs[sIdx] = { ...sec, heading: e.target.value };
+                        nextSecs[sIdx] = { ...sec, heading: val };
                         handleUpdatePage(selectedIndex, { sections: nextSecs });
                       }}
-                      className={inputCls}
                     />
-                    <textarea
-                      rows={3}
-                      placeholder="Paragraph text (use blank lines between paragraphs)"
+                    <RichTextField
+                      label="Paragraph text (blank line between paragraphs)"
                       value={sec.body}
-                      onChange={(e) => {
+                      multiline
+                      rows={4}
+                      placeholder="Write your content here — select text to apply bold, italic, fonts, size, or colors."
+                      onChange={(val) => {
                         const nextSecs = [...activePage.sections];
-                        nextSecs[sIdx] = { ...sec, body: e.target.value };
+                        nextSecs[sIdx] = { ...sec, body: val };
                         handleUpdatePage(selectedIndex, { sections: nextSecs });
                       }}
-                      className={inputCls}
                     />
 
                     <div className="space-y-2">

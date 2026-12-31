@@ -12,6 +12,7 @@ import { useSiteContent } from '../context/ContentContext';
 import { PageRoute } from '../types';
 import { assessIvfReadiness, computeProgress, ReadinessInput } from '../utils/checklistHelpers';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { RichText } from './RichText';
 
 interface IvfJourneyViewProps {
   onNavigate: (route: PageRoute) => void;
@@ -90,10 +91,10 @@ export function IvfJourneyView({ onNavigate }: IvfJourneyViewProps) {
             {ivf.kicker}
           </p>
           <h1 className="mt-2 font-serif text-[clamp(2.2rem,4.2vw,3.4rem)] font-bold leading-[1.08] tracking-[-0.02em] text-[#122621]">
-            {ivf.title}
+            <RichText text={ivf.title} />
           </h1>
           <p className="mt-4 text-[17px] leading-relaxed text-[#435A53]">
-            {ivf.subtitle}
+            <RichText text={ivf.subtitle} />
           </p>
         </div>
 
@@ -113,7 +114,7 @@ export function IvfJourneyView({ onNavigate }: IvfJourneyViewProps) {
             {ivf.whenToApproach.map((row) => (
               <div key={row.condition} className="rounded-2xl border border-[#DCE6E2] bg-white p-5">
                 <h3 className="font-serif text-[17px] font-bold text-[#122621]">{row.condition}</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-[#435A53]">{row.detail}</p>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-[#435A53]"><RichText text={row.detail} /></p>
               </div>
             ))}
           </div>
@@ -267,19 +268,19 @@ export function IvfJourneyView({ onNavigate }: IvfJourneyViewProps) {
               <h4 className="font-sans text-[13px] font-semibold uppercase tracking-[0.06em] text-[#516861]">
                 What happens
               </h4>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#2F4640]">{activePhase.summary}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#2F4640]"><RichText text={activePhase.summary} /></p>
             </div>
             <div>
               <h4 className="font-sans text-[13px] font-semibold uppercase tracking-[0.06em] text-[#0D7A67]">
                 The man’s role
               </h4>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#2F4640]">{activePhase.maleRole}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#2F4640]"><RichText text={activePhase.maleRole} /></p>
             </div>
             <div>
               <h4 className="font-sans text-[13px] font-semibold uppercase tracking-[0.06em] text-[#C86446]">
                 What to expect
               </h4>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#2F4640]">{activePhase.whatToExpect}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#2F4640]"><RichText text={activePhase.whatToExpect} /></p>
             </div>
           </div>
         </div>
@@ -360,12 +361,12 @@ export function IvfJourneyView({ onNavigate }: IvfJourneyViewProps) {
             <article key={card.id} className="rounded-2xl border border-[#DCE6E2] bg-white p-6 space-y-2.5">
               <h3 className="font-serif text-[19px] font-bold text-[#122621]">{card.procedure}</h3>
               <p className="text-[14px] text-[#334B45]">
-                <strong className="font-semibold text-[#122621]">What it feels like:</strong> {card.typicalFeel}
+                <strong className="font-semibold text-[#122621]">What it feels like:</strong> <RichText text={card.typicalFeel} />
               </p>
               <p className="text-[14px] text-[#334B45]">
-                <strong className="font-semibold text-[#0B4639]">How it is managed:</strong> {card.howManaged}
+                <strong className="font-semibold text-[#0B4639]">How it is managed:</strong> <RichText text={card.howManaged} />
               </p>
-              <p className="text-[13px] text-[#516861]">{card.recoveryNote}</p>
+              <p className="text-[13px] text-[#516861]"><RichText text={card.recoveryNote} /></p>
             </article>
           ))}
         </div>
@@ -382,7 +383,7 @@ export function IvfJourneyView({ onNavigate }: IvfJourneyViewProps) {
               {ivf.emotionalStrategies.map((s) => (
                 <div key={s.title} className="space-y-1.5">
                   <h4 className="text-[15px] font-semibold text-[#122621]">{s.title}</h4>
-                  <p className="text-[14px] leading-relaxed text-[#435A53]">{s.detail}</p>
+                  <p className="text-[14px] leading-relaxed text-[#435A53]"><RichText text={s.detail} /></p>
                 </div>
               ))}
             </div>

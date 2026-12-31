@@ -2,6 +2,7 @@ import { AlertTriangle, Lock, PhoneCall, Sprout } from 'lucide-react';
 import { useSiteContent } from '../context/ContentContext';
 import { PageRoute } from '../types';
 import { getFooterNavLinks } from '../utils/navigationHelpers';
+import { RichText } from './RichText';
 
 interface FooterProps {
   onNavigate: (route: PageRoute) => void;
@@ -37,7 +38,7 @@ export function Footer({ onNavigate }: FooterProps) {
             </button>
 
             <p className="text-[14px] leading-relaxed text-[#BBD2CA] max-w-xs">
-              {home.footerTagline}
+              <RichText text={home.footerTagline} />
             </p>
 
             <p className="text-[13px] font-semibold text-white max-w-xs leading-relaxed">
@@ -75,7 +76,7 @@ export function Footer({ onNavigate }: FooterProps) {
               <div className="flex items-start gap-3">
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#E08A6E]" />
                 <p className="text-[14px] leading-relaxed text-[#D0E2DC]">
-                  {home.footerSafetyText}
+                  <RichText text={home.footerSafetyText} />
                 </p>
               </div>
             </div>
@@ -84,7 +85,7 @@ export function Footer({ onNavigate }: FooterProps) {
               <div className="flex items-start gap-3">
                 <PhoneCall className="mt-0.5 h-5 w-5 shrink-0 text-[#48B29A]" />
                 <p className="text-[14px] leading-relaxed text-[#D0E2DC]">
-                  {home.footerHelplineText}
+                  <RichText text={home.footerHelplineText} />
                 </p>
               </div>
             </div>

@@ -62,6 +62,7 @@ export async function loadPublishedSiteContent(): Promise<{
     assistant: DEFAULT_SITE_CONTENT.assistant,
     navigation: DEFAULT_SITE_CONTENT.navigation,
     pages: DEFAULT_SITE_CONTENT.pages,
+    design: DEFAULT_SITE_CONTENT.design,
   };
 
   const meta = ALL_CMS_SECTION_IDS.reduce(
@@ -77,7 +78,7 @@ export async function loadPublishedSiteContent(): Promise<{
     const q = query(
       collection(db, path),
       where('sectionId', 'in', ALL_CMS_SECTION_IDS),
-      limit(10)
+      limit(12)
     );
     const snap = await getDocs(q);
     for (const docSnap of snap.docs) {
@@ -93,6 +94,7 @@ export async function loadPublishedSiteContent(): Promise<{
       else if (id === 'assistant') bundle.assistant = mergeSectionContent('assistant', data.payload);
       else if (id === 'navigation') bundle.navigation = mergeSectionContent('navigation', data.payload);
       else if (id === 'pages') bundle.pages = mergeSectionContent('pages', data.payload);
+      else if (id === 'design') bundle.design = mergeSectionContent('design', data.payload);
 
       meta[id] = {
         version: typeof data.version === 'number' ? data.version : 1,

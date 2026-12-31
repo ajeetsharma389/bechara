@@ -10,6 +10,7 @@ import {
   ProcedureType,
 } from '../utils/costCalculator';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { RichText } from './RichText';
 
 interface CostsViewProps {
   onNavigate: (route: PageRoute) => void;
@@ -50,10 +51,10 @@ export function CostsView({ onNavigate }: CostsViewProps) {
             {cs.kicker}
           </p>
           <h1 className="mt-2 font-serif text-[clamp(2.2rem,4.2vw,3.4rem)] font-bold leading-[1.08] tracking-[-0.02em] text-[#122621]">
-            {cs.title}
+            <RichText text={cs.title} />
           </h1>
           <p className="mt-4 text-[17px] leading-relaxed text-[#435A53]">
-            {cs.subtitle}
+            <RichText text={cs.subtitle} />
           </p>
         </div>
 
@@ -269,7 +270,7 @@ export function CostsView({ onNavigate }: CostsViewProps) {
                   <td className="px-6 py-4 font-mono font-medium text-[#0B4639] whitespace-nowrap tabular-nums">
                     {row.range}
                   </td>
-                  <td className="px-6 py-4 text-[#435A53]">{row.notes}</td>
+                  <td className="px-6 py-4 text-[#435A53]"><RichText text={row.notes} /></td>
                 </tr>
               ))}
             </tbody>
@@ -290,7 +291,7 @@ export function CostsView({ onNavigate }: CostsViewProps) {
           {cs.moneyPitfalls.map((pitfall) => (
             <article key={pitfall.title} className="rounded-2xl border border-[#DCE6E2] bg-white p-6">
               <h3 className="font-serif text-[18px] font-bold text-[#122621]">{pitfall.title}</h3>
-              <p className="mt-2.5 text-[14px] leading-relaxed text-[#435A53]">{pitfall.detail}</p>
+              <p className="mt-2.5 text-[14px] leading-relaxed text-[#435A53]"><RichText text={pitfall.detail} /></p>
             </article>
           ))}
         </div>

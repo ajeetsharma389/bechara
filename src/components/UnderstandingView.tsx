@@ -20,6 +20,7 @@ import { useSiteContent } from '../context/ContentContext';
 import type { CauseItem } from '../data/understandingData';
 import { PageRoute } from '../types';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { RichText } from './RichText';
 
 interface UnderstandingViewProps {
   onNavigate: (route: PageRoute) => void;
@@ -61,10 +62,10 @@ export function UnderstandingView({ onNavigate }: UnderstandingViewProps) {
             {u.kicker}
           </p>
           <h1 className="mt-2 font-serif text-[clamp(2.2rem,4.2vw,3.4rem)] font-bold leading-[1.08] tracking-[-0.02em] text-[#122621]">
-            {u.title}
+            <RichText text={u.title} />
           </h1>
           <p className="mt-4 text-[17px] leading-relaxed text-[#435A53]">
-            {u.subtitle}
+            <RichText text={u.subtitle} />
           </p>
         </div>
 
@@ -75,13 +76,13 @@ export function UnderstandingView({ onNavigate }: UnderstandingViewProps) {
       <section className="grid gap-10 lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-7 space-y-5">
           <h2 className="font-serif text-[clamp(1.65rem,3vw,2.2rem)] font-bold text-[#122621]">
-            {u.introTitle}
+            <RichText text={u.introTitle} />
           </h2>
           <p className="text-[16px] leading-relaxed text-[#334B45]">
-            {u.introParagraph1}
+            <RichText text={u.introParagraph1} />
           </p>
           <p className="text-[16px] leading-relaxed text-[#334B45]">
-            {u.introParagraph2}
+            <RichText text={u.introParagraph2} />
           </p>
         </div>
 
@@ -160,7 +161,7 @@ export function UnderstandingView({ onNavigate }: UnderstandingViewProps) {
                 {cause.title}
               </h3>
               <p className="mt-2.5 text-[14px] leading-relaxed text-[#435A53]">
-                {cause.description}
+                <RichText text={cause.description} />
               </p>
             </article>
           ))}
@@ -186,7 +187,7 @@ export function UnderstandingView({ onNavigate }: UnderstandingViewProps) {
                 <Syringe className="mt-0.5 h-4 w-4 shrink-0 text-[#0D7A67]" strokeWidth={1.8} />
                 <p className="text-[14px] leading-relaxed text-[#334B45]">
                   <strong className="font-semibold text-[#122621]">{step.title}</strong>{' '}
-                  {step.detail}
+                  <RichText text={step.detail} />
                 </p>
               </li>
             ))}
@@ -231,10 +232,10 @@ export function UnderstandingView({ onNavigate }: UnderstandingViewProps) {
                     </button>
                     {isOpen && (
                       <div className="bg-[#F7FAF8] px-6 pb-5 pt-1 text-[14px] leading-relaxed text-[#334B45] space-y-2 border-t border-[#EBF1EE]">
-                        <p>{param.plainMeaning}</p>
+                        <p><RichText text={param.plainMeaning} /></p>
                         <p className="text-[#435A53]">
                           <strong className="font-semibold text-[#0B4639]">If below limit:</strong>{' '}
-                          {param.belowLimitNote}
+                          <RichText text={param.belowLimitNote} />
                         </p>
                       </div>
                     )}
@@ -277,7 +278,7 @@ export function UnderstandingView({ onNavigate }: UnderstandingViewProps) {
                   Often for: {tx.forWhom}
                 </p>
                 <p className="mt-3 text-[14px] leading-relaxed text-[#334B45]">
-                  {tx.summary}
+                  <RichText text={tx.summary} />
                 </p>
               </div>
             </article>
@@ -307,10 +308,10 @@ export function UnderstandingView({ onNavigate }: UnderstandingViewProps) {
                 {doc.title}
               </h3>
               <p className="mt-2.5 text-[14px] leading-relaxed text-[#334B45]">
-                <strong className="font-semibold text-[#122621]">When to see:</strong> {doc.whenToSee}
+                <strong className="font-semibold text-[#122621]">When to see:</strong> <RichText text={doc.whenToSee} />
               </p>
               <p className="mt-2 text-[14px] leading-relaxed text-[#435A53]">
-                <strong className="font-semibold text-[#122621]">What they do:</strong> {doc.whatTheyDo}
+                <strong className="font-semibold text-[#122621]">What they do:</strong> <RichText text={doc.whatTheyDo} />
               </p>
             </article>
           ))}
