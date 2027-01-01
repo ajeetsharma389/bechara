@@ -12,7 +12,7 @@ export type ResolvedMedia =
   | { kind: 'video'; src: string; caption?: string }
   | { kind: 'iframe'; src: string; provider: 'YouTube' | 'Vimeo' | 'Google Drive'; caption?: string };
 
-const MAX_INLINE_IMAGE_LENGTH = 115000; // ~85 KB base64 ceiling for Firestore safety
+const MAX_INLINE_IMAGE_LENGTH = 450000; // ~330 KB binary ceiling (safe inside 1 MB Firestore doc)
 const SAFE_DATA_IMAGE_REGEX = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 const DIRECT_VIDEO_EXT_REGEX = /\.(mp4|webm|ogg|mov)(\?.*|#.*)?$/i;
 const YOUTUBE_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
@@ -184,6 +184,13 @@ export function normalizeMediaInput(input: unknown): MediaItem | null {
     item.alt = obj.alt.trim();
   }
   return resolveSafeMedia(item) ? item : null;
+}
+
+export function isGifFile(file: { type?: string; name?: string }): boolean {
+  if (typeof file.type === 'string' && file.type.toLowerCase() === 'image/gif') {
+    return true;
+  }
+  return typeof file.name === 'string' && /\.gif$/i.test(file.name.trim());
 }
 
 export const MAX_INLINE_IMAGE_DATA_LENGTH = MAX_INLINE_IMAGE_LENGTH;

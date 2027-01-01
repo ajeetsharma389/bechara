@@ -1,6 +1,7 @@
 import { ChangeEvent, useRef, useState } from 'react';
 import { Image as ImageIcon, Loader2, Trash2, Upload, Video } from 'lucide-react';
 import {
+  isGifFile,
   MAX_INLINE_IMAGE_DATA_LENGTH,
   MediaItem,
   MediaType,
@@ -17,6 +18,21 @@ interface MediaFieldProps {
 
 const inputCls =
   'w-full rounded-xl border border-[#DCE6E2] bg-white px-3.5 py-2 text-[13.5px] text-[#122621] focus:border-[#0D5B4B] focus:outline-none focus:ring-2 focus:ring-[#0D5B4B]/20';
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Could not read that file.'));
+      }
+    };
+    reader.onerror = () => reject(new Error('Could not read that file.'));
+    reader.readAsDataURL(file);
+  });
+}
 
 async function compressImageToDataUrl(file: File): Promise<string> {
   const bitmapUrl = URL.createObjectURL(file);
@@ -96,7 +112,19 @@ export function MediaField({ label, helperText, value, onChange }: MediaFieldPro
     setUploading(true);
     setUploadError(null);
     try {
-      const dataUrl = await compressImageToDataUrl(file);
+      let dataUrl: string;
+      if (isGifFile(file)) {
+        const rawDataUrl = await readFileAsDataUrl(file);
+        if (rawDataUrl.length > MAX_INLINE_IMAGE_DATA_LENGTH) {
+          const kb = Math.round(file.size / 1024);
+          throw new Error(
+            `This animated GIF is ${kb} KB — too large to store directly (limit ~330 KB) without losing its animation. Please paste an https:// link to the hosted GIF (or convert it to MP4/YouTube) so it stays animated.`
+          );
+        }
+        dataUrl = rawDataUrl;
+      } else {
+        dataUrl = await compressImageToDataUrl(file);
+      }
       onChange({
         type: 'image',
         url: dataUrl,
@@ -169,7 +197,7 @@ export function MediaField({ label, helperText, value, onChange }: MediaFieldPro
                 <span>{uploading ? 'Optimizing image…' : 'Upload image from device'}</span>
               </button>
               <span className="text-[12px] text-[#516861]">
-                or paste an https:// image URL below
+                or paste an https:// link below (GIFs keep animation up to ~330 KB inline)
               </span>
             </div>
           )}

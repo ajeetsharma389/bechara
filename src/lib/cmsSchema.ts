@@ -390,8 +390,8 @@ export function validateCmsSectionPayload(sectionId: CmsSectionId, payload: unkn
     return 'Content section must contain between 1 and 40 fields.';
   }
   const serializedSize = JSON.stringify(payload).length;
-  if (serializedSize > 600000) {
-    return `Section content for "${sectionId}" is too large (${Math.round(serializedSize / 1024)} KB). Please use https:// links for large images or videos.`;
+  if (serializedSize > 850000) {
+    return `Section content for "${sectionId}" is too large (${Math.round(serializedSize / 1024)} KB). Please use https:// links for large images, GIFs, or videos.`;
   }
   return null;
 }

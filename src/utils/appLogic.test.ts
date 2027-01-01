@@ -21,6 +21,8 @@ import {
   extractGoogleDriveId,
   extractVimeoId,
   extractYouTubeId,
+  isGifFile,
+  MAX_INLINE_IMAGE_DATA_LENGTH,
   normalizeMediaInput,
   resolveSafeMedia,
 } from './mediaHelpers';
@@ -320,4 +322,18 @@ test('mergeSectionContent preserves valid roadmapMedia on IVF section and drops 
     roadmapMedia: { type: 'video', url: 'https://evil.example/embed' },
   });
   assert.equal(invalid.roadmapMedia, null);
+});
+
+test('isGifFile and resolveSafeMedia preserve animated GIF data URLs within Firestore limit', () => {
+  assert.equal(isGifFile({ type: 'image/gif', name: 'steps.bin' }), true);
+  assert.equal(isGifFile({ type: '', name: 'cycle-animation.GIF' }), true);
+  assert.equal(isGifFile({ type: 'image/png', name: 'diagram.png' }), false);
+
+  const tinyGif = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+  const resolved = resolveSafeMedia({ type: 'image', url: tinyGif, alt: 'Animated steps' });
+  assert.equal(resolved?.kind, 'image');
+  assert.equal(resolved?.src, tinyGif);
+
+  const tooBigGif = `data:image/gif;base64,${'A'.repeat(MAX_INLINE_IMAGE_DATA_LENGTH + 10)}`;
+  assert.equal(resolveSafeMedia({ type: 'image', url: tooBigGif }), null);
 });
