@@ -118,7 +118,7 @@ export function MediaField({ label, helperText, value, onChange }: MediaFieldPro
         if (rawDataUrl.length > MAX_INLINE_IMAGE_DATA_LENGTH) {
           const kb = Math.round(file.size / 1024);
           throw new Error(
-            `This animated GIF is ${kb} KB — too large to store directly (limit ~330 KB) without losing its animation. Please paste an https:// link to the hosted GIF (or convert it to MP4/YouTube) so it stays animated.`
+            `This animated GIF is ${kb} KB (inline database limit is ~330 KB). Free fix: upload it to Google Drive → Share → "Anyone with the link" (Viewer) → Copy link, and paste that Drive link into the box below. It will auto-convert and stay fully animated.`
           );
         }
         dataUrl = rawDataUrl;
@@ -197,7 +197,7 @@ export function MediaField({ label, helperText, value, onChange }: MediaFieldPro
                 <span>{uploading ? 'Optimizing image…' : 'Upload image from device'}</span>
               </button>
               <span className="text-[12px] text-[#516861]">
-                or paste an https:// link below (GIFs keep animation up to ~330 KB inline)
+                or paste an https:// image/GIF URL or Google Drive share link below
               </span>
             </div>
           )}
@@ -216,7 +216,7 @@ export function MediaField({ label, helperText, value, onChange }: MediaFieldPro
                 value.url.startsWith('data:image/')
                   ? 'Uploaded image attached (paste a URL here to replace it)'
                   : mode === 'image'
-                  ? 'https://example.com/ivf-diagram.png'
+                  ? 'https://drive.google.com/file/d/.../view or https://example.com/animation.gif'
                   : 'https://www.youtube.com/watch?v=... or https://.../video.mp4'
               }
               onChange={(e) => {

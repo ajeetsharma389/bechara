@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, MessageSquare } from 'lucide-react';
 import { CustomPageItem } from '../utils/navigationHelpers';
 import { PageRoute } from '../types';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { MediaEmbed } from './MediaEmbed';
 import { RichText } from './RichText';
 
 interface CustomPageViewProps {
@@ -56,6 +57,8 @@ export function CustomPageView({ page, onNavigate }: CustomPageViewProps) {
           />
         )}
 
+        <MediaEmbed media={page.media} />
+
         {page.sections.length === 0 ? (
           <div className="rounded-2xl border border-[#DCE6E2] bg-white p-8 text-center text-[15px] text-[#516861]">
             No sections have been added to this page yet. Open the CMS Portal to add headings, paragraphs, and bullet points.
@@ -105,6 +108,9 @@ export function CustomPageView({ page, onNavigate }: CustomPageViewProps) {
                         </li>
                       ))}
                   </ul>
+                )}
+                {section.media && (
+                  <MediaEmbed media={section.media} className="pt-1" />
                 )}
               </article>
             ))}

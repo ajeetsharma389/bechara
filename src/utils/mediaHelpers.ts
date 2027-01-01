@@ -111,6 +111,16 @@ export function resolveSafeMedia(media: MediaItem | null | undefined): ResolvedM
       };
     }
 
+    const driveId = extractGoogleDriveId(rawUrl);
+    if (driveId) {
+      return {
+        kind: 'image',
+        src: `https://lh3.googleusercontent.com/d/${driveId}`,
+        alt: (media.alt ?? '').trim() || caption || 'IVF guide illustration',
+        caption,
+      };
+    }
+
     const parsed = parseHttpUrl(rawUrl);
     if (!parsed) return null;
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;

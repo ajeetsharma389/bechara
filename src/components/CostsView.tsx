@@ -10,6 +10,7 @@ import {
   ProcedureType,
 } from '../utils/costCalculator';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { MediaEmbed } from './MediaEmbed';
 import { RichText } from './RichText';
 
 interface CostsViewProps {
@@ -59,6 +60,7 @@ export function CostsView({ onNavigate }: CostsViewProps) {
         </div>
 
         <DisclaimerBanner title={cs.disclaimerTitle} body={cs.disclaimerBody} />
+        <MediaEmbed media={cs.heroMedia} />
       </header>
 
       {/* Interactive Bangalore Cost Estimator */}

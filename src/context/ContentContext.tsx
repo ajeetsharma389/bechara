@@ -14,8 +14,10 @@ import {
 import { auth, googleProvider, testFirestoreConnection } from '../lib/firebase';
 import {
   BODY_FONT_STACKS,
+  DEFAULT_DESIGN_SETTINGS,
   HEADING_FONT_STACKS,
   MONO_FONT_STACKS,
+  sanitizeHexColor,
 } from '../utils/richText';
 
 interface ContentContextValue {
@@ -75,6 +77,14 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--font-mono', MONO_FONT_STACKS[design.monoFont] || MONO_FONT_STACKS['JetBrains Mono']);
     root.style.setProperty('--site-font-size', design.baseFontSize || '16px');
     root.style.setProperty('--site-heading-weight', design.headingWeight || '700');
+    root.style.setProperty(
+      '--site-bg',
+      sanitizeHexColor(design.pageBgColor, DEFAULT_DESIGN_SETTINGS.pageBgColor)
+    );
+    root.style.setProperty(
+      '--site-band-bg',
+      sanitizeHexColor(design.bandBgColor, DEFAULT_DESIGN_SETTINGS.bandBgColor)
+    );
   }, [content.design]);
 
   useEffect(() => {

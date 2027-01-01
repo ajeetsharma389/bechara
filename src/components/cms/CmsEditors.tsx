@@ -129,12 +129,23 @@ export function HomeEditor({
         <Field label="Primary hero button" value={draft.primaryCtaLabel} onChange={(v) => onChange({ ...draft, primaryCtaLabel: v })} />
         <Field label="Secondary hero button" value={draft.secondaryCtaLabel} onChange={(v) => onChange({ ...draft, secondaryCtaLabel: v })} />
       </div>
+      <MediaField
+        label="Hero banner image or video (optional)"
+        helperText="Displayed beside or below the hero text on the homepage."
+        value={draft.heroMedia}
+        onChange={(v) => onChange({ ...draft, heroMedia: v })}
+      />
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-serif text-[18px] font-bold text-[#122621]">Why Male-First cards</h3>
           <SectionSaveButton label="Save cards" />
         </div>
+        <MediaField
+          label="Section image or video (optional)"
+          value={draft.whyMedia}
+          onChange={(v) => onChange({ ...draft, whyMedia: v })}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Small label above heading" value={draft.whyKicker} onChange={(v) => onChange({ ...draft, whyKicker: v })} rich />
           <Field label="Section headline" value={draft.whyHeadline} onChange={(v) => onChange({ ...draft, whyHeadline: v })} rich />
@@ -208,6 +219,18 @@ export function UnderstandingEditor({
       <Field label="Intro heading" value={draft.introTitle} onChange={(v) => onChange({ ...draft, introTitle: v })} />
       <Field label="Intro paragraph 1" value={draft.introParagraph1} onChange={(v) => onChange({ ...draft, introParagraph1: v })} multiline rows={3} />
       <Field label="Intro paragraph 2" value={draft.introParagraph2} onChange={(v) => onChange({ ...draft, introParagraph2: v })} multiline rows={2} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <MediaField
+          label="Page header image or video (optional)"
+          value={draft.heroMedia}
+          onChange={(v) => onChange({ ...draft, heroMedia: v })}
+        />
+        <MediaField
+          label="Intro section image or video (optional)"
+          value={draft.introMedia}
+          onChange={(v) => onChange({ ...draft, introMedia: v })}
+        />
+      </div>
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -327,6 +350,11 @@ export function IvfEditor({
         <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich />
       </div>
       <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
+      <MediaField
+        label="Page top image or video (optional)"
+        value={draft.heroMedia}
+        onChange={(v) => onChange({ ...draft, heroMedia: v })}
+      />
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -444,6 +472,11 @@ export function ChoosingEditor({
         <Field label="Page title" value={draft.title} onChange={(v) => onChange({ ...draft, title: v })} rich />
       </div>
       <Field label="Subtitle" value={draft.subtitle} onChange={(v) => onChange({ ...draft, subtitle: v })} multiline rows={2} />
+      <MediaField
+        label="Page top image or video (optional)"
+        value={draft.heroMedia}
+        onChange={(v) => onChange({ ...draft, heroMedia: v })}
+      />
 
       <div className="border-t border-[#E4ECE8] pt-6">
         <StringListEditor
@@ -564,6 +597,11 @@ export function CostsEditor({
         <Field label="Disclaimer title" value={draft.disclaimerTitle} onChange={(v) => onChange({ ...draft, disclaimerTitle: v })} />
         <Field label="Disclaimer body" value={draft.disclaimerBody} onChange={(v) => onChange({ ...draft, disclaimerBody: v })} multiline rows={2} />
       </div>
+      <MediaField
+        label="Page top image or video (optional)"
+        value={draft.heroMedia}
+        onChange={(v) => onChange({ ...draft, heroMedia: v })}
+      />
 
       <div className="border-t border-[#E4ECE8] pt-6 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -690,6 +728,11 @@ export function AssistantEditor({
         addLabel="Add starter question"
       />
       <Field label="Privacy footnote" value={draft.privacyNote} onChange={(v) => onChange({ ...draft, privacyNote: v })} />
+      <MediaField
+        label="Page top image or video (optional)"
+        value={draft.heroMedia}
+        onChange={(v) => onChange({ ...draft, heroMedia: v })}
+      />
       <div className="flex justify-end pt-2">
         <SectionSaveButton label="Save assistant copy" />
       </div>

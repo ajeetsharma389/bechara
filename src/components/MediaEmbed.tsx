@@ -20,6 +20,7 @@ export function MediaEmbed({ media, className = '' }: MediaEmbedProps) {
             src={resolved.src}
             alt={resolved.alt}
             loading="lazy"
+            referrerPolicy="no-referrer"
             className="max-h-[460px] w-full object-contain"
           />
         </div>

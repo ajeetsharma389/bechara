@@ -10,10 +10,12 @@ import {
   moveArrayItem,
   sanitizeNavigationTarget,
   slugifyPageId,
+  upsertPagePlacement,
 } from './navigationHelpers';
 import {
   DEFAULT_DESIGN_SETTINGS,
   parseRichText,
+  sanitizeHexColor,
   stripRichTextFormatting,
   wrapSelection,
 } from './richText';
@@ -336,4 +338,50 @@ test('isGifFile and resolveSafeMedia preserve animated GIF data URLs within Fire
 
   const tooBigGif = `data:image/gif;base64,${'A'.repeat(MAX_INLINE_IMAGE_DATA_LENGTH + 10)}`;
   assert.equal(resolveSafeMedia({ type: 'image', url: tooBigGif }), null);
+
+  const driveGif = resolveSafeMedia({
+    type: 'image',
+    url: 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrSt/view?usp=sharing',
+    alt: 'Animated IVF steps',
+  });
+  assert.equal(driveGif?.kind, 'image');
+  assert.equal(driveGif?.src, 'https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrSt');
+});
+
+test('sanitizeHexColor allows valid 6-digit hex colors and rejects unsafe values', () => {
+  assert.equal(sanitizeHexColor('#faf8f4', '#F6F9F8'), '#FAF8F4');
+  assert.equal(sanitizeHexColor('url(evil)', '#F6F9F8'), '#F6F9F8');
+  assert.equal(sanitizeHexColor('#fff', '#F6F9F8'), '#F6F9F8');
+});
+
+test('upsertPagePlacement creates and updates custom page menu placement cleanly', () => {
+  const initial = upsertPagePlacement(
+    [],
+    { id: 'diet-tips', title: '**Diet** Tips', subtitle: 'Simple daily habits.' },
+    { showInHeader: true }
+  );
+  assert.equal(initial.length, 1);
+  assert.equal(initial[0].target, 'page/diet-tips');
+  assert.equal(initial[0].label, 'Diet Tips');
+  assert.equal(initial[0].showInHeader, true);
+  assert.equal(initial[0].showInFooter, false);
+
+  const updated = upsertPagePlacement(
+    initial,
+    { id: 'diet-tips', title: 'Diet Tips' },
+    { showInFooter: true, showInHomeGrid: true }
+  );
+  assert.equal(updated.length, 1);
+  assert.equal(updated[0].showInHeader, true);
+  assert.equal(updated[0].showInFooter, true);
+  assert.equal(updated[0].showInHomeGrid, true);
+});
+
+test('mergeSectionContent merges heroMedia and whyMedia on built-in sections safely', () => {
+  const home = mergeSectionContent('home', {
+    heroMedia: { type: 'image', url: 'https://cdn.example.com/hero.png', alt: 'Hero' },
+    whyMedia: { type: 'video', url: 'javascript:alert(1)' },
+  });
+  assert.equal(home.heroMedia?.type, 'image');
+  assert.equal(home.whyMedia, null);
 });

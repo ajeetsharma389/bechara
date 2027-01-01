@@ -78,6 +78,8 @@ export interface HomeCmsContent {
   footerNeutralityPledge: string;
   footerSafetyText: string;
   footerHelplineText: string;
+  heroMedia: MediaItem | null;
+  whyMedia: MediaItem | null;
 }
 
 export interface UnderstandingCmsContent {
@@ -97,12 +99,15 @@ export interface UnderstandingCmsContent {
   semenParameters: SemenParameter[];
   treatments: TreatmentOption[];
   doctors: DoctorGuide[];
+  heroMedia: MediaItem | null;
+  introMedia: MediaItem | null;
 }
 
 export interface IvfCmsContent {
   kicker: string;
   title: string;
   subtitle: string;
+  heroMedia: MediaItem | null;
   roadmapMedia: MediaItem | null;
   whenToApproach: { condition: string; detail: string }[];
   roadmapPhases: IvfPhase[];
@@ -119,6 +124,7 @@ export interface ChoosingCmsContent {
   checklist: ClinicChecklistItem[];
   consultationQuestions: string[];
   redFlags: string[];
+  heroMedia: MediaItem | null;
 }
 
 export interface CostsCmsContent {
@@ -129,6 +135,7 @@ export interface CostsCmsContent {
   disclaimerBody: string;
   costTable: CostReferenceRow[];
   moneyPitfalls: { title: string; detail: string }[];
+  heroMedia: MediaItem | null;
 }
 
 export interface AssistantCmsContent {
@@ -139,6 +146,7 @@ export interface AssistantCmsContent {
   disclaimerBody: string;
   starterPrompts: string[];
   privacyNote: string;
+  heroMedia: MediaItem | null;
 }
 
 export interface NavigationCmsContent {
@@ -209,6 +217,8 @@ export const DEFAULT_SITE_CONTENT: SiteContentBundle = {
       'This site is education only. It cannot diagnose, treat or replace a clinician. Only a qualified doctor — an andrologist or urologist for male evaluation, a fertility specialist for treatment — can advise on your care.',
     footerHelplineText:
       'Emotional support in India: Tele-MANAS 14416 (24×7, free). For sudden severe pain or other emergencies, go to the nearest hospital.',
+    heroMedia: null,
+    whyMedia: null,
   },
   understanding: {
     kicker: 'Guide 01 · Start here',
@@ -231,12 +241,15 @@ export const DEFAULT_SITE_CONTENT: SiteContentBundle = {
     semenParameters: WHO_SEMEN_PARAMETERS,
     treatments: POSSIBLE_TREATMENTS,
     doctors: DOCTOR_GUIDE_LIST,
+    heroMedia: null,
+    introMedia: null,
   },
   ivf: {
     kicker: 'Guide 02 · Roadmap & support',
     title: 'When & how of IVF',
     subtitle:
       'Know when approaching an IVF centre actually makes sense, walk through each step of a cycle, prepare calmly over 90 days, and learn practical ways to handle pain and emotions.',
+    heroMedia: null,
     roadmapMedia: null,
     whenToApproach: WHEN_TO_APPROACH_LIST,
     roadmapPhases: IVF_ROADMAP_PHASES,
@@ -253,6 +266,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentBundle = {
     checklist: CLINIC_CHECKLIST_32,
     consultationQuestions: CONSULTATION_QUESTIONS,
     redFlags: RED_FLAGS_LIST,
+    heroMedia: null,
   },
   costs: {
     kicker: 'Guide 04 · Expenses & planning',
@@ -264,6 +278,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentBundle = {
       'Actual expenses vary widely with medicines required, age, lab protocols, surgical retrieval needs, and hospital tier. Use this estimator to budget calmly and spot missing items when reading quotes.',
     costTable: BANGALORE_COST_TABLE,
     moneyPitfalls: MONEY_PITFALLS,
+    heroMedia: null,
   },
   assistant: {
     kicker: 'Guide 05 · Q&A Assistant',
@@ -282,6 +297,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentBundle = {
       'What are typical IVF + ICSI expenses in Bangalore in ₹?',
     ],
     privacyNote: 'Your questions are not saved or retained after your answer is returned.',
+    heroMedia: null,
   },
   navigation: {
     ctaLabel: 'Ask the Assistant',
@@ -365,7 +381,7 @@ export function mergeSectionContent<K extends CmsSectionId>(
     const val = (override as Record<string, unknown>)[k];
     if (val === undefined || val === null) continue;
     const baseVal = (base as unknown as Record<string, unknown>)[k];
-    if (k === 'roadmapMedia') {
+    if (k.endsWith('Media')) {
       merged[k] = normalizeMediaInput(val);
     } else if (typeof baseVal === 'string' && typeof val === 'string' && val.trim().length > 0) {
       merged[k] = val;

@@ -1,4 +1,5 @@
 import { BUILT_IN_ROUTES } from '../types';
+import type { MediaItem } from './mediaHelpers';
 
 export type NavIconKey =
   | 'microscope'
@@ -28,6 +29,7 @@ export interface CustomPageSectionBlock {
   heading: string;
   body: string;
   bullets: string[];
+  media?: MediaItem | null;
 }
 
 export interface CustomPageItem {
@@ -39,6 +41,7 @@ export interface CustomPageItem {
   disclaimerTitle: string;
   disclaimerBody: string;
   published: boolean;
+  media?: MediaItem | null;
   sections: CustomPageSectionBlock[];
 }
 
@@ -124,4 +127,36 @@ export function findPublishedCustomPage(
   if (!route.startsWith('page/')) return null;
   const slug = route.slice('page/'.length);
   return pages.find((p) => p.id === slug && p.published) ?? null;
+}
+
+/**
+ * Adds or updates the navigation entry for a custom page so editors can place
+ * a newly created page into the header, footer, or homepage grid in one click.
+ */
+export function upsertPagePlacement(
+  items: NavLinkItem[],
+  page: { id: string; title: string; subtitle?: string },
+  patch: Partial<Pick<NavLinkItem, 'showInHeader' | 'showInFooter' | 'showInHomeGrid' | 'featured' | 'label'>>
+): NavLinkItem[] {
+  const target = `page/${page.id}`;
+  const idx = items.findIndex((item) => sanitizeNavigationTarget(item.target) === target);
+  if (idx >= 0) {
+    const next = [...items];
+    next[idx] = { ...next[idx], ...patch };
+    return next;
+  }
+  const plainTitle = page.title.replace(/\*|__|==|\[[^\]]+\]/g, '').trim() || page.id;
+  const created: NavLinkItem = {
+    id: `nav-page-${page.id}`,
+    target,
+    label: patch.label?.trim() || plainTitle,
+    showInHeader: Boolean(patch.showInHeader),
+    showInFooter: Boolean(patch.showInFooter),
+    showInHomeGrid: Boolean(patch.showInHomeGrid),
+    cardTitle: plainTitle,
+    cardDescription: (page.subtitle ?? '').replace(/\*|__|==|\[[^\]]+\]/g, '').trim().slice(0, 120),
+    featured: Boolean(patch.featured),
+    iconKey: 'book',
+  };
+  return [...items, created];
 }

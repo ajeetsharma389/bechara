@@ -15,9 +15,12 @@ import {
   moveArrayItem,
   NavIconKey,
   NavLinkItem,
+  sanitizeNavigationTarget,
+  upsertPagePlacement,
 } from '../../utils/navigationHelpers';
 import { RichTextField } from './RichTextField';
 import { SectionSaveButton } from './CmsSaveAction';
+import { MediaField } from './MediaField';
 
 const inputCls =
   'w-full rounded-xl border border-[#DCE6E2] bg-white px-3.5 py-2 text-[14px] text-[#122621] focus:border-[#0D5B4B] focus:outline-none focus:ring-2 focus:ring-[#0D5B4B]/20';
@@ -336,10 +339,16 @@ export function NavigationEditor({
 
 export function CustomPagesEditor({
   draft,
+  navigation,
   onChange,
+  onChangeNavigation,
+  onOpenNavigation,
 }: {
   draft: PagesCmsContent;
+  navigation: NavigationCmsContent;
   onChange: (next: PagesCmsContent) => void;
+  onChangeNavigation: (next: NavigationCmsContent) => void;
+  onOpenNavigation: () => void;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(
     draft.customPages[0]?.id ?? null
@@ -577,6 +586,95 @@ export function CustomPagesEditor({
                 }
               />
 
+              {/* One-click Placement Panel */}
+              {(() => {
+                const target = `page/${activePage.id}`;
+                const existingNav = navigation.items.find(
+                  (it) => sanitizeNavigationTarget(it.target) === target
+                );
+                const updatePlacement = (
+                  patch: Partial<Pick<NavLinkItem, 'showInHeader' | 'showInFooter' | 'showInHomeGrid' | 'featured'>>
+                ) => {
+                  onChangeNavigation({
+                    ...navigation,
+                    items: upsertPagePlacement(navigation.items, activePage, patch),
+                  });
+                };
+                return (
+                  <div className="rounded-xl border border-[#B9DCD0] bg-[#EAF4F0]/60 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[13px] font-semibold text-[#0B4639]">
+                          Where this page appears
+                        </p>
+                        <p className="text-[12px] text-[#435A53]">
+                          Add this page anywhere on the site right from here.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={onOpenNavigation}
+                        className="text-[12px] font-semibold text-[#0B4639] underline hover:text-[#0D7A67]"
+                      >
+                        Reorder in Headers &amp; Links →
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-x-5 gap-y-2.5 text-[13px] text-[#122621]">
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(existingNav?.showInHeader)}
+                          onChange={(e) => updatePlacement({ showInHeader: e.target.checked })}
+                          className="h-4 w-4 accent-[#0B4639]"
+                        />
+                        <span>Top header menu</span>
+                      </label>
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(existingNav?.showInHomeGrid)}
+                          onChange={(e) => updatePlacement({ showInHomeGrid: e.target.checked })}
+                          className="h-4 w-4 accent-[#0B4639]"
+                        />
+                        <span>Homepage guide card</span>
+                      </label>
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(existingNav?.showInFooter)}
+                          onChange={(e) => updatePlacement({ showInFooter: e.target.checked })}
+                          className="h-4 w-4 accent-[#0B4639]"
+                        />
+                        <span>Footer links</span>
+                      </label>
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(existingNav?.featured)}
+                          onChange={(e) =>
+                            updatePlacement({
+                              featured: e.target.checked,
+                              showInHomeGrid: e.target.checked ? true : existingNav?.showInHomeGrid,
+                            })
+                          }
+                          className="h-4 w-4 accent-[#0B4639]"
+                        />
+                        <span>Highlight card</span>
+                      </label>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <MediaField
+                label="Page top image or video (optional)"
+                helperText="Upload an image/GIF or paste a Google Drive, YouTube, Vimeo, or https:// link."
+                value={activePage.media ?? null}
+                onChange={(nextMedia) =>
+                  handleUpdatePage(selectedIndex, { media: nextMedia })
+                }
+              />
+
               <div className="rounded-xl border border-[#EED592] bg-[#FFFDF2] p-4 space-y-3">
                 <label className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#7C4A00] cursor-pointer">
                   <input
@@ -710,6 +808,16 @@ export function CustomPagesEditor({
                       onChange={(val) => {
                         const nextSecs = [...activePage.sections];
                         nextSecs[sIdx] = { ...sec, body: val };
+                        handleUpdatePage(selectedIndex, { sections: nextSecs });
+                      }}
+                    />
+
+                    <MediaField
+                      label={`Section ${sIdx + 1} image or video (optional)`}
+                      value={sec.media ?? null}
+                      onChange={(nextMedia) => {
+                        const nextSecs = [...activePage.sections];
+                        nextSecs[sIdx] = { ...sec, media: nextMedia };
                         handleUpdatePage(selectedIndex, { sections: nextSecs });
                       }}
                     />

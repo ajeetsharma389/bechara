@@ -109,8 +109,21 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
         drafts[activeTab],
         currentVersion
       );
+      let alsoSavedNav = false;
+      if (activeTab === 'pages' && isTabDirty('navigation')) {
+        await publishCmsSection(
+          'navigation',
+          drafts.navigation,
+          sectionMeta.navigation?.version ?? 0
+        );
+        alsoSavedNav = true;
+      }
       await refreshContent();
-      setStatusMessage(`Saved & published live (version ${newVersion}). Changes are now visible on the main website.`);
+      setStatusMessage(
+        alsoSavedNav
+          ? `Saved & published custom pages (v${newVersion}) and menu placement live.`
+          : `Saved & published live (version ${newVersion}). Changes are now visible on the main website.`
+      );
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : 'Could not publish changes. Please try again.'
@@ -435,7 +448,14 @@ export function CmsPortal({ onExitToSite }: CmsPortalProps) {
               {activeTab === 'pages' && (
                 <CustomPagesEditor
                   draft={drafts.pages}
+                  navigation={drafts.navigation}
                   onChange={(next) => setDrafts((p) => ({ ...p, pages: next }))}
+                  onChangeNavigation={(next) => setDrafts((p) => ({ ...p, navigation: next }))}
+                  onOpenNavigation={() => {
+                    setActiveTab('navigation');
+                    setStatusMessage(null);
+                    setErrorMessage(null);
+                  }}
                 />
               )}
               {activeTab === 'design' && (

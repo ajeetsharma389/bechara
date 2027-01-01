@@ -18,6 +18,7 @@ import {
   filterChecklistItems,
 } from '../utils/checklistHelpers';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { MediaEmbed } from './MediaEmbed';
 import { RichText } from './RichText';
 
 interface ChoosingCentreViewProps {
@@ -116,6 +117,7 @@ export function ChoosingCentreView({ onNavigate }: ChoosingCentreViewProps) {
           </p>
         </div>
         <DisclaimerBanner />
+        <MediaEmbed media={c.heroMedia} />
       </header>
 
       {/* ART Act 2021 Basics */}

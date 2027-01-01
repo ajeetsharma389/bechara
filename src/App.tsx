@@ -107,7 +107,7 @@ function AppShell() {
     route === 'assistant';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F9F8] text-[#122621]">
+    <div className="flex min-h-screen flex-col bg-[var(--site-bg,#F6F9F8)] text-[#122621]">
       <Header activeRoute={route} onNavigate={handleNavigate} />
 
       <main className="flex-1">

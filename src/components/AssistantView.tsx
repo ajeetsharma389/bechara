@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useSiteContent } from '../context/ContentContext';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { MediaEmbed } from './MediaEmbed';
 import { RichText } from './RichText';
 
 interface ChatMessage {
@@ -158,6 +159,7 @@ export function AssistantView() {
           title={a.disclaimerTitle}
           body={a.disclaimerBody}
         />
+        <MediaEmbed media={a.heroMedia} />
       </header>
 
       {/* Main chat shell */}

@@ -100,6 +100,7 @@ export function IvfJourneyView({ onNavigate }: IvfJourneyViewProps) {
         </div>
 
         <DisclaimerBanner />
+        <MediaEmbed media={ivf.heroMedia} />
       </header>
 
       {/* When to approach an IVF centre + Interactive readiness checker */}

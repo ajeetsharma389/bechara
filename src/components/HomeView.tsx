@@ -14,6 +14,7 @@ import {
 import { useSiteContent } from '../context/ContentContext';
 import { PageRoute } from '../types';
 import { getHomeGridCards, NavIconKey } from '../utils/navigationHelpers';
+import { MediaEmbed } from './MediaEmbed';
 import { RichText } from './RichText';
 
 interface HomeViewProps {
@@ -106,6 +107,12 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               </button>
             </div>
           </div>
+
+          {home.heroMedia && (
+            <div className="mt-10 max-w-3xl">
+              <MediaEmbed media={home.heroMedia} className="border-[#2B6254]" />
+            </div>
+          )}
         </div>
       </section>
 
@@ -119,6 +126,8 @@ export function HomeView({ onNavigate }: HomeViewProps) {
             <RichText text={home.whyHeadline} />
           </h2>
         </div>
+
+        <MediaEmbed media={home.whyMedia} className="mt-8" />
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {home.whyCards.map((card, idx) => {
@@ -140,7 +149,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
       </section>
 
       {/* Path Through This Guide — 01 to 05 Grid */}
-      <section className="border-t border-[#E3ECE8] bg-[#F2F7F5]">
+      <section className="border-t border-[#E3ECE8] bg-[var(--site-band-bg,#F2F7F5)]">
         <div className="mx-auto max-w-[1220px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="max-w-xl">
             <h2 className="font-serif text-[clamp(1.85rem,3.4vw,2.65rem)] font-bold leading-[1.15] text-[#122621]">

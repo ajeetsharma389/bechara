@@ -112,6 +112,26 @@ export interface SiteDesignSettings {
   headingWeight: '500' | '600' | '700';
   primaryColor: string;
   accentColor: string;
+  pageBgColor: string;
+  bandBgColor: string;
+}
+
+export const PAGE_BG_PRESETS: { label: string; pageBg: string; bandBg: string }[] = [
+  { label: 'Calm Sage (Default)', pageBg: '#F6F9F8', bandBg: '#F2F7F5' },
+  { label: 'Pure White', pageBg: '#FFFFFF', bandBg: '#F4F6F5' },
+  { label: 'Warm Cream', pageBg: '#FAF8F4', bandBg: '#F2EFE8' },
+  { label: 'Soft Mist Blue', pageBg: '#F3F7FA', bandBg: '#E9F0F6' },
+  { label: 'Pale Linen', pageBg: '#F7F5F0', bandBg: '#EEEAE1' },
+  { label: 'Mint Tint', pageBg: '#F1F8F5', bandBg: '#E5F2EC' },
+];
+
+const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
+
+export function sanitizeHexColor(value: unknown, fallback: string): string {
+  if (typeof value === 'string' && HEX_COLOR_REGEX.test(value.trim())) {
+    return value.trim().toUpperCase();
+  }
+  return fallback;
 }
 
 export const DEFAULT_DESIGN_SETTINGS: SiteDesignSettings = {
@@ -122,6 +142,8 @@ export const DEFAULT_DESIGN_SETTINGS: SiteDesignSettings = {
   headingWeight: '700',
   primaryColor: '#0B4639',
   accentColor: '#C86446',
+  pageBgColor: '#F6F9F8',
+  bandBgColor: '#F2F7F5',
 };
 
 export const HEADING_FONT_STACKS: Record<SiteDesignSettings['headingFont'], string> = {

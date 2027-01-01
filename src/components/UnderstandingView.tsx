@@ -20,6 +20,7 @@ import { useSiteContent } from '../context/ContentContext';
 import type { CauseItem } from '../data/understandingData';
 import { PageRoute } from '../types';
 import { DisclaimerBanner } from './DisclaimerBanner';
+import { MediaEmbed } from './MediaEmbed';
 import { RichText } from './RichText';
 
 interface UnderstandingViewProps {
@@ -70,6 +71,7 @@ export function UnderstandingView({ onNavigate }: UnderstandingViewProps) {
         </div>
 
         <DisclaimerBanner title={u.disclaimerTitle} body={u.disclaimerBody} />
+        <MediaEmbed media={u.heroMedia} />
       </header>
 
       {/* What it actually means + 3 stats */}
@@ -84,6 +86,7 @@ export function UnderstandingView({ onNavigate }: UnderstandingViewProps) {
           <p className="text-[16px] leading-relaxed text-[#334B45]">
             <RichText text={u.introParagraph2} />
           </p>
+          <MediaEmbed media={u.introMedia} />
         </div>
 
         <div className="lg:col-span-5 space-y-4">
